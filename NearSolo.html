@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEAR : L'Écho des Civilisations — Mode Solo</title>
+    <style>
+        :root {
+            --bg: #efe7d6;
+            --card: #fffdf8;
+            --ink: #251f1a;
+            --muted: #675c50;
+            --gold: #b47b1e;
+            --prod: #4e7c3a;
+            --comm: #c98a1e;
+            --trans: #2c6fa3;
+            --mili: #b3392b;
+            --reli: #6c468f;
+            --border: #d4c6ae;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app {
+            max-width: 780px;
+            width: 100%;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 10px 26px rgba(0,0,0,0.08);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.7rem;
+            letter-spacing: 1px;
+            color: var(--gold);
+        }
+
+        header p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .top-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5efe3;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        select, button {
+            font-family: inherit;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        select {
+            background: #fff;
+            color: var(--ink);
+        }
+
+        button.primary {
+            background: var(--gold);
+            color: #fff;
+            border: none;
+            font-weight: 700;
+            font-size: 1.08rem;
+            padding: 14px 18px;
+            width: 100%;
+            box-shadow: 0 4px 10px rgba(180, 123, 30, 0.25);
+        }
+
+        button.primary:hover { filter: brightness(0.95); }
+
+        button.secondary {
+            background: #3d352e;
+            color: #fff;
+            border: none;
+        }
+
+        button.outline {
+            background: #fff;
+            color: var(--ink);
+            border: 1px solid var(--border);
+        }
+
+        .timeline-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .pill {
+            background: #faf6ee;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .pill .val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .pill .lbl {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.4px;
+        }
+
+        .rival-board {
+            background: #faf6ee;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .rival-board h3 {
+            margin: 0 0 10px;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .domains-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .domains-grid { grid-template-columns: repeat(2, 1fr); }
+            .timeline-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .dom-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--gold);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .dom-card.prod { border-top-color: var(--prod); }
+        .dom-card.comm { border-top-color: var(--comm); }
+        .dom-card.trans { border-top-color: var(--trans); }
+        .dom-card.mili { border-top-color: var(--mili); }
+        .dom-card.reli { border-top-color: var(--reli); }
+
+        .dom-name { font-weight: 700; margin-bottom: 4px; }
+        .dom-stat { font-size: 0.8rem; color: var(--muted); }
+        .dom-goal {
+            margin-top: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: #eee7d8;
+            display: inline-block;
+        }
+        .dom-goal.active {
+            background: var(--gold);
+            color: #fff;
+        }
+
+        .rival-counters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.9rem;
+            justify-content: space-between;
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+        }
+
+        .action-box {
+            border: 2px solid var(--gold);
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 14px 0;
+        }
+
+        .action-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: var(--gold);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .step-card {
+            background: #faf6ee;
+            border-left: 4px solid var(--gold);
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            line-height: 1.45;
+        }
+
+        .alert-banner {
+            background: #7f1d1d;
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .scoring-panel {
+            background: #f5efe3;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-top: 14px;
+        }
+
+        .scoring-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.92rem;
+            flex-wrap: wrap;
+        }
+
+        .scoring-row input {
+            width: 85px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            text-align: right;
+        }
+
+        .log {
+            margin-top: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+        }
+
+        .log ul {
+            max-height: 150px;
+            overflow-y: auto;
+            padding-left: 18px;
+            margin: 6px 0 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header>
+        <h1>NEAR — L'ÉCHO DES CIVILISATIONS</h1>
+        <p>Compagnon Solo (Automa Rival) • 3 Âges • 12 Tours</p>
+    </header>
+
+    <div class="top-controls">
+        <div>
+            <label for="diff"><strong>Difficulté :</strong></label>
+            <select id="diff" onchange="resetGame()">
+                <option value="easy">Aube (Facile)</option>
+                <option value="normal" selected>Antiquité (Normal)</option>
+                <option value="hard">Légende (Difficile)</option>
+            </select>
+        </div>
+        <div>
+            <label for="scoringMode"><strong>Objectifs Domaine :</strong></label>
+            <select id="scoringMode">
+                <option value="A" selected>Face A — Classique (lauriers beiges)</option>
+                <option value="B">Face B — Expert (lauriers noirs)</option>
+            </select>
+        </div>
+        <button class="secondary" onclick="resetGame()">Réinitialiser</button>
+    </div>
+
+    <div id="eventBanner" class="alert-banner"></div>
+
+    <div class="timeline-bar">
+        <div class="pill">
+            <div class="val" id="uiAge">Âge I</div>
+            <div class="lbl">Millénaire en cours</div>
+        </div>
+        <div class="pill">
+            <div class="val" id="uiTurn">1 / 12</div>
+            <div class="lbl">Tour de jeu</div>
+        </div>
+        <div class="pill">
+            <div class="val" id="uiRivalScore">0</div>
+            <div class="lbl">Score Rival (PV)</div>
+        </div>
+        <div class="pill">
+            <div class="val" id="uiRivalHist">0</div>
+            <div class="lbl">Marqueurs Histoire Rival</div>
+        </div>
+    </div>
+
+    <div class="rival-board">
+        <h3>
+            <span>Civilisation du Rival</span>
+            <span id="uiDomTitle" style="font-size:0.85rem; color:var(--gold);"></span>
+        </h3>
+        <div class="domains-grid" id="domainsGrid"></div>
+        <div class="rival-counters">
+            <span>⛺ Bâtiments posés : <strong id="uiBldCount">1</strong></span>
+            <span>🪙 Or estimé : <strong id="uiGold">5</strong></span>
+            <span>🐄 Bétail : <strong id="uiCattle">0</strong></span>
+            <span>✨ Développements : <strong id="uiDev">0</strong></span>
+        </div>
+    </div>
+
+    <div class="action-box" id="actionBox">
+        <div class="action-header">
+            <span class="badge">Mise en place</span>
+            <strong id="turnContext">Tour 1 — Âge I (Époque 1)</strong>
+        </div>
+        <p style="margin:0; line-height:1.5;">
+            Préparez le Monde à 2 joueurs (5 tuiles), piochez 1 carte Civilisation et 1 carte Merveille pour vous, et donnez au Rival sa propre Civilisation, Merveille, 5 ors et sa Capitale + bâtiment de départ.
+            Cliquez sur <strong>« Jouer le tour du Rival »</strong> lorsque c'est son tour.
+        </p>
+    </div>
+
+    <button class="primary" id="btnPlayTurn" onclick="playRivalTurn()">▶ Jouer le tour du Rival</button>
+
+    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+        <button class="outline" style="flex:1;" onclick="triggerEndOfAgeScoring()">🏆 Scoring de Fin d'Âge</button>
+        <button class="outline" style="flex:1;" onclick="toggleFinalScoring()">📜 Décompte Fin de Partie</button>
+    </div>
+
+    <div id="finalScoringPanel" class="scoring-panel" style="display:none;">
+        <h3 style="margin-top:0;">Décompte Final du Rival</h3>
+        <div class="scoring-row">
+            <span>Nombre de développements différents du Rival (15 PV / série de 5) :</span>
+            <input type="number" id="inUniqueDev" value="2" min="0" max="5">
+        </div>
+        <div class="scoring-row">
+            <span>PV issus de la carte Civilisation du Rival :</span>
+            <input type="number" id="inCivVp" value="12" min="0" step="1">
+        </div>
+        <div class="scoring-row">
+            <span>PV issus des Objectifs de Domaine activés (selon votre estimation) :</span>
+            <input type="number" id="inDomVp" value="18" min="0" step="1">
+        </div>
+        <button class="secondary" style="width:100%; margin-top:8px;" onclick="computeFinalRivalScore()">Ajouter au score du Rival</button>
+        <div id="finalBreakdown" style="margin-top:10px; font-weight:600; color:var(--gold);"></div>
+    </div>
+
+    <div class="log">
+        <strong>Journal de partie :</strong>
+        <ul id="logList"></ul>
+    </div>
+</div>
+
+<script>
+const DOMAINS = [
+    { id: "prod", label: "Production", bld: "Exploitation", cls: "prod", domGoal: "1 PV / niveau ressource" },
+    { id: "comm", label: "Commerce", bld: "Négoce", cls: "comm", domGoal: "2 PV / carte Réalisations" },
+    { id: "trans", label: "Transport", bld: "Route", cls: "trans", domGoal: "4 PV / bât. ou groupe côtier" },
+    { id: "mili", label: "Militaire", bld: "Armée", cls: "mili", domGoal: "3 PV / jeton Victoire & Ennemi" },
+    { id: "reli", label: "Religion", bld: "Temple", cls: "reli", domGoal: "2 PV / bâtiment en jeu" }
+];
+
+const DOMINATIONS = [
+    "Guerre (Victoires + Ennemis)",
+    "Population (Piste Blé)",
+    "Commerce (Pièces d'or)",
+    "Production (Niveaux ressources)",
+    "Expansion (Bâtiments côtiers)",
+    "Navigation (Routes côtières)",
+    "Contrôle (Bâtiments sur Cités-États)",
+    "Science (Tuiles Expertise)",
+    "Réalisation (Cartes zone Réalisations)",
+    "Développement (Jetons Développement)",
+    "Construction (Bâtiments construits)",
+    "Découverte (Jetons Ruine)"
+];
+
+let state = {};
+
+function resetGame() {
+    const shuffledDom = [...DOMINATIONS].sort(() => Math.random() - 0.5);
+    state = {
+        turn: 1, // 1 to 12
+        rivalScore: 0,
+        rivalHistTotal: 0,
+        histByAge: { 1: 0, 2: 0, 3: 0 },
+        gold: 5,
+        cattle: 0,
+        devTokens: 0,
+        bldCount: 1, // départ
+        cardsPlayed: { prod: 1, comm: 0, trans: 0, mili: 0, reli: 0 }, // 1 carte via Merveille
+        domainMarkers: { prod: false, comm: false, trans: false, mili: false, reli: false },
+        dominations: { 1: shuffledDom[0], 2: shuffledDom[1], 3: shuffledDom[2] },
+        finalBonusAdded: false,
+        logs: []
+    };
+    document.getElementById("finalScoringPanel").style.display = "none";
+    document.getElementById("finalBreakdown").innerText = "";
+    addLog("Nouvelle partie initialisée. Domination Âge I : " + state.dominations[1]);
+    renderAll();
+}
+
+function getAge(turn) {
+    if (turn <= 4) return 1;
+    if (turn <= 8) return 2;
+    return 3;
+}
+
+function getEpochInAge(turn) {
+    return ((turn - 1) % 4) + 1;
+}
+
+function addLog(msg) {
+    state.logs.unshift(`T${state.turn} : ${msg}`);
+    renderLog();
+}
+
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function playRivalTurn() {
+    if (state.turn > 12) {
+        alert("Les 12 tours (3 Âges) sont terminés ! Utilisez le Décompte Fin de Partie.");
+        return;
+    }
+
+    const diff = document.getElementById("diff").value;
+    const age = getAge(state.turn);
+    const epoch = getEpochInAge(state.turn);
+    const epochBonusVp = age === 1 ? 1 : (age === 2 ? 2 : 3);
+    const mult = diff === "hard" ? 1.3 : (diff === "easy" ? 0.75 : 1);
+
+    const step1 = generateCardAction(age, epochBonusVp, mult);
+    const step2 = generateCardAction(age, epochBonusVp, mult);
+
+    const revealedCards = [];
+    if (step1.revealed) revealedCards.push(step1.revealed);
+    if (step2.revealed) revealedCards.push(step2.revealed);
+
+    const box = document.getElementById("actionBox");
+    box.innerHTML = `
+        <div class="action-header">
+            <span class="badge">Tour du Rival — Âge ${["I","II","III"][age-1]} (Époque ${epoch})</span>
+            <strong>Tour ${state.turn} / 12</strong>
+        </div>
+        <div class="step-card"><strong>Carte 1 :</strong> ${step1.text}</div>
+        <div class="step-card"><strong>Carte 2 :</strong> ${step2.text}</div>
+        <div class="step-card" style="border-left-color:#3d352e; background:#f2ede2;">
+            <strong>Fin du tour du Rival :</strong>
+            ${revealedCards.length > 0
+                ? `Placez face visible dans la zone Révélation (sous les paquets correspondants) : <strong>${revealedCards.join(" et ")}</strong>.`
+                : `Aucune carte défaussée sur son verso ce tour-ci.`}
+            Le Rival pioche 2 cartes dans la réserve.
+        </div>
+    `;
+
+    addLog(`${step1.summary} | ${step2.summary}`);
+
+    // Vérifier si l'époque croise un évènement (à la fin de l'époque 2 ou 3 de chaque âge)
+    const banner = document.getElementById("eventBanner");
+    if (epoch === 2 || epoch === 3) {
+        banner.style.display = "block";
+        banner.innerText = `⚡ ÉVÈNEMENT D'ÂGE ${["I","II","III"][age-1]} : Si le pion Époque croise le symbole Évènement en avançant, révélez la tuile Évènement et appliquez son effet (intensité ${age}x).`;
+    } else {
+        banner.style.display = "none";
+    }
+
+    // Fin d'âge automatique après le tour 4 ou 8
+    const finishedTurn = state.turn;
+    if (state.turn < 12) {
+        state.turn++;
+    } else {
+        state.turn = 13;
+        document.getElementById("finalScoringPanel").style.display = "block";
+    }
+
+    renderAll();
+
+    if (finishedTurn === 4 || finishedTurn === 8) {
+        setTimeout(() => {
+            alert(`Fin de l'Âge ${finishedTurn === 4 ? "I" : "II"} ! N'oubliez pas de lancer le Scoring de Fin d'Âge (Âge d'or + Domination).`);
+        }, 120);
+    }
+}
+
+function generateCardAction(age, epochBonusVp, mult) {
+    const dom = pickRandom(DOMAINS);
+    const roll = Math.random();
+
+    // 45% : Jouer la carte pour son recto (Zone Réalisations + Marqueur d'Histoire)
+    if (roll < 0.45) {
+        state.cardsPlayed[dom.id]++;
+        state.rivalHistTotal++;
+        state.histByAge[age]++;
+        const gainedVp = Math.max(1, Math.round((epochBonusVp + age) * mult));
+        state.rivalScore += gainedVp;
+
+        let goalMsg = "";
+        if (state.cardsPlayed[dom.id] >= 3 && !state.domainMarkers[dom.id]) {
+            state.domainMarkers[dom.id] = true;
+            state.devTokens++;
+            goalMsg = ` 🎯 <strong>3e carte ${dom.label} !</strong> Le Rival place 1 marqueur d'Histoire sur l'objectif <em>${dom.label}</em> et gagne 1 jeton Développement.`;
+        }
+
+        return {
+            revealed: null,
+            text: `Joue une carte <strong>${dom.label}</strong> en zone Réalisations. Place 1 marqueur d'Histoire sur l'époque en cours (+${epochBonusVp} PV d'époque, +${gainedVp} PV estimés au total).${goalMsg}`,
+            summary: `Réalisation ${dom.label} (+${gainedVp} PV)`
+        };
+    }
+
+    // 42% : Défausser sur le verso pour construire un bâtiment
+    if (roll < 0.87) {
+        state.bldCount = Math.min(25, state.bldCount + 1);
+        const vp = Math.max(1, Math.round((1 + age * 0.75) * mult));
+        state.rivalScore += vp;
+        if (dom.id === "comm") state.gold += 3;
+        if (dom.id === "prod") state.cattle += 1;
+
+        let bldDetail = "";
+        if (dom.id === "mili") bldDetail = " Attaque un jeton Ennemi ou un bâtiment proche (+1 jeton Victoire/Ennemi).";
+        if (dom.id === "reli") bldDetail = " Active l'effet Temple (détruire un bâtiment du plateau ou reconstruire).";
+        if (dom.id === "trans") bldDetail = " Déplace sa Route ou un bâtiment adjacent vers un territoire libre.";
+
+        return {
+            revealed: `${dom.label} (${dom.bld})`,
+            text: `Défausse une carte <strong>${dom.label}</strong> pour construire <strong>1 ${dom.bld}</strong> sur une case libre adjacente à sa civilisation (gagne la ressource du territoire).${bldDetail} (+${vp} PV estimés).`,
+            summary: `Bâtiment ${dom.bld} (+${vp} PV)`
+        };
+    }
+
+    // 13% : Défausser sur le verso pour obtenir 1 jeton Développement
+    state.devTokens++;
+    const vp = Math.max(1, Math.round(1.5 * mult));
+    state.rivalScore += vp;
+    return {
+        revealed: `${dom.label} (Développement)`,
+        text: `Défausse une carte <strong>${dom.label}</strong> pour gagner <strong>1 jeton Développement</strong> dans sa zone Civilisation (+${vp} PV estimés).`,
+        summary: `Développement ${dom.label} (+${vp} PV)`
+    };
+}
+
+function triggerEndOfAgeScoring() {
+    const currentAge = state.turn <= 5 ? 1 : (state.turn <= 9 ? 2 : 3);
+    const histCount = state.histByAge[currentAge];
+    const yourHist = parseInt(prompt(`Scoring Âge ${["I","II","III"][currentAge-1]} — Âge d'or (7 / 3 / 1 PV) :\nLe Rival a ${histCount} marqueur(s) d'Histoire sur cet Âge.\nCombien avez-vous de marqueurs d'Histoire sur cet Âge ?`, "2") || "0", 10);
+
+    let ageGoldRival = 0;
+    if (histCount > 0) {
+        if (histCount > yourHist) ageGoldRival = 7;
+        else if (histCount === yourHist) ageGoldRival = 5; // (7+3)/2
+        else ageGoldRival = 3;
+    }
+
+    const domCondition = state.dominations[currentAge];
+    const domResult = prompt(`Domination de l'Âge ${["I","II","III"][currentAge-1]} : ${domCondition}\nQuel classement attribuez-vous au Rival ?\n- "1" pour 15 PV\n- "2" pour 9 PV\n- "3" pour 3 PV\n- "0" pour 0 PV`, "2");
+
+    let domVpRival = 0;
+    if (domResult === "1") domVpRival = 15;
+    else if (domResult === "2") domVpRival = 9;
+    else if (domResult === "3") domVpRival = 3;
+
+    const gained = ageGoldRival + domVpRival;
+    state.rivalScore += gained;
+    addLog(`Scoring Âge ${["I","II","III"][currentAge-1]} : Âge d'or ${ageGoldRival} PV + Domination ${domVpRival} PV = +${gained} PV pour le Rival.`);
+    renderAll();
+}
+
+function toggleFinalScoring() {
+    const panel = document.getElementById("finalScoringPanel");
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+}
+
+function computeFinalRivalScore() {
+    if (state.finalBonusAdded) {
+        alert("Le bonus de fin de partie a déjà été ajouté au score du Rival (réinitialisez pour refaire un calcul).");
+        return;
+    }
+    const uniqueDev = Math.max(0, parseInt(document.getElementById("inUniqueDev").value || "0", 10));
+    const civVp = Math.max(0, parseInt(document.getElementById("inCivVp").value || "0", 10));
+    const domVp = Math.max(0, parseInt(document.getElementById("inDomVp").value || "0", 10));
+
+    const devSetsVp = Math.floor(uniqueDev / 5) * 15;
+    const cattleVp = state.cattle * 2;
+    const goldVp = Math.floor(state.gold / 5) * 2;
+    const heritageVp = devSetsVp + cattleVp + goldVp + civVp;
+    const totalAdded = heritageVp + domVp;
+
+    state.rivalScore += totalAdded;
+    state.finalBonusAdded = true;
+
+    document.getElementById("finalBreakdown").innerText =
+        `Héritage : ${heritageVp} PV (Développements ${devSetsVp} + Bétail ${cattleVp} + Or ${goldVp} + Civilisation ${civVp}) + Domaines : ${domVp} PV = +${totalAdded} PV ajoutés !`;
+    addLog(`Décompte final Rival : +${totalAdded} PV (Héritage ${heritageVp}, Domaines ${domVp}). Score final : ${state.rivalScore} PV.`);
+    renderAll();
+}
+
+function renderAll() {
+    const ageNum = state.turn > 12 ? 3 : getAge(state.turn);
+    const epochNum = state.turn > 12 ? 4 : getEpochInAge(state.turn);
+
+    document.getElementById("uiAge").innerText = `Âge ${["I","II","III"][ageNum - 1]}`;
+    document.getElementById("uiTurn").innerText = state.turn > 12 ? "Fin (12/12)" : `${state.turn} / 12`;
+    document.getElementById("uiRivalScore").innerText = state.rivalScore;
+    document.getElementById("uiRivalHist").innerText = state.rivalHistTotal;
+    document.getElementById("uiDomTitle").innerText = `Domination Âge ${["I","II","III"][ageNum - 1]} : ${state.dominations[ageNum]}`;
+
+    document.getElementById("uiBldCount").innerText = state.bldCount;
+    document.getElementById("uiGold").innerText = state.gold;
+    document.getElementById("uiCattle").innerText = state.cattle;
+    document.getElementById("uiDev").innerText = state.devTokens;
+
+    if (state.turn <= 12) {
+        document.getElementById("turnContext").innerText = `Tour ${state.turn} — Âge ${["I","II","III"][ageNum - 1]} (Époque ${epochNum})`;
+    } else {
+        document.getElementById("turnContext").innerText = "Partie terminée — Décompte final";
+    }
+
+    const mode = document.getElementById("scoringMode").value;
+    const grid = document.getElementById("domainsGrid");
+    grid.innerHTML = "";
+
+    DOMAINS.forEach(d => {
+        const active = state.domainMarkers[d.id];
+        const goalLabel = mode === "A" ? d.domGoal : "Expert 4/9/16/25/36 PV";
+        const el = document.createElement("div");
+        el.className = `dom-card ${d.cls}`;
+        el.innerHTML = `
+            <div class="dom-name">${d.label}</div>
+            <div class="dom-stat">Cartes jouées : <strong>${state.cardsPlayed[d.id]}</strong> / 3</div>
+            <div class="dom-goal ${active ? "active" : ""}">${active ? "✓ Objectif actif" : "Objectif inactif"}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">${goalLabel}</div>
+        `;
+        grid.appendChild(el);
+    });
+}
+
+function renderLog() {
+    const ul = document.getElementById("logList");
+    ul.innerHTML = state.logs.map(item => `<li>${item}</li>`).join("");
+}
+
+resetGame();
+</script>
+</body>
+</html>
