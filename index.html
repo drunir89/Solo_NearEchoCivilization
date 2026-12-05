@@ -32,7 +32,7 @@
         }
 
         .app {
-            max-width: 780px;
+            max-width: 800px;
             width: 100%;
             background: var(--card);
             border: 2px solid var(--border);
@@ -76,7 +76,7 @@
 
         select, button {
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             border-radius: 8px;
             padding: 8px 12px;
             cursor: pointer;
@@ -111,6 +111,56 @@
             background: #fff;
             color: var(--ink);
             border: 1px solid var(--border);
+        }
+
+        .setup-box {
+            background: #f8f3e8;
+            border: 1px solid var(--gold);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .setup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .setup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .setup-grid { grid-template-columns: 1fr; }
+        }
+
+        .setup-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .tag-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .dom-tag {
+            padding: 3px 9px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
         }
 
         .timeline-bar {
@@ -155,6 +205,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .domains-grid {
@@ -318,13 +370,15 @@
         </div>
         <div>
             <label for="scoringMode"><strong>Objectifs Domaine :</strong></label>
-            <select id="scoringMode">
+            <select id="scoringMode" onchange="renderAll()">
                 <option value="A" selected>Face A — Classique (lauriers beiges)</option>
                 <option value="B">Face B — Expert (lauriers noirs)</option>
             </select>
         </div>
-        <button class="secondary" onclick="resetGame()">Réinitialiser</button>
+        <button class="secondary" onclick="resetGame()">Nouvelle Partie</button>
     </div>
+
+    <div class="setup-box" id="setupBox"></div>
 
     <div id="eventBanner" class="alert-banner"></div>
 
@@ -367,7 +421,7 @@
             <strong id="turnContext">Tour 1 — Âge I (Époque 1)</strong>
         </div>
         <p style="margin:0; line-height:1.5;">
-            Préparez le Monde à 2 joueurs (5 tuiles), piochez 1 carte Civilisation et 1 carte Merveille pour vous, et donnez au Rival sa propre Civilisation, Merveille, 5 ors et sa Capitale + bâtiment de départ.
+            Appliquez la mise en place tirée ci-dessus pour le Rival (Capitale + bâtiment de départ, 5 ors, main de départ de 4 cartes et Merveille).
             Cliquez sur <strong>« Jouer le tour du Rival »</strong> lorsque c'est son tour.
         </p>
     </div>
@@ -405,11 +459,11 @@
 
 <script>
 const DOMAINS = [
-    { id: "prod", label: "Production", bld: "Exploitation", cls: "prod", domGoal: "1 PV / niveau ressource" },
-    { id: "comm", label: "Commerce", bld: "Négoce", cls: "comm", domGoal: "2 PV / carte Réalisations" },
-    { id: "trans", label: "Transport", bld: "Route", cls: "trans", domGoal: "4 PV / bât. ou groupe côtier" },
-    { id: "mili", label: "Militaire", bld: "Armée", cls: "mili", domGoal: "3 PV / jeton Victoire & Ennemi" },
-    { id: "reli", label: "Religion", bld: "Temple", cls: "reli", domGoal: "2 PV / bâtiment en jeu" }
+    { id: "prod", label: "Production", bld: "Exploitation", color: "#4e7c3a", cls: "prod", domGoal: "1 PV / niveau ressource" },
+    { id: "comm", label: "Commerce", bld: "Négoce", color: "#c98a1e", cls: "comm", domGoal: "2 PV / carte Réalisations" },
+    { id: "trans", label: "Transport", bld: "Route", color: "#2c6fa3", cls: "trans", domGoal: "4 PV / bât. ou groupe côtier" },
+    { id: "mili", label: "Militaire", bld: "Armée", color: "#b3392b", cls: "mili", domGoal: "3 PV / jeton Victoire & Ennemi" },
+    { id: "reli", label: "Religion", bld: "Temple", color: "#6c468f", cls: "reli", domGoal: "2 PV / bâtiment en jeu" }
 ];
 
 const DOMINATIONS = [
@@ -427,29 +481,117 @@ const DOMINATIONS = [
     "Découverte (Jetons Ruine)"
 ];
 
+const CIV_ARCHETYPES = [
+    { name: "Bâtisseurs des Montagnes", endRule: "PV par bâtiment adjacent à une Montagne" },
+    { name: "Navigateurs des Mers", endRule: "PV par bâtiment ou groupe côtier / sur tuile côtière" },
+    { name: "Gardien des Cités-États", endRule: "PV par bâtiment sur ou adjacent à une Cité-État" },
+    { name: "Maîtres des Terres Fertiles", endRule: "PV par bâtiment sur Champs / Plaines / Forêts" },
+    { name: "Explorateurs des Ruines", endRule: "PV selon diversité des territoires occupés" }
+];
+
+const WONDER_ARCHETYPES = [
+    { name: "Grand Aqueduc", exp: "Expertise Production", midRule: "PV lors de la construction d'Exploitations / ressources" },
+    { name: "Port Franc", exp: "Expertise Commerce", midRule: "PV lors de gains d'or ou constructions de Négoces" },
+    { name: "Voie Impériale", exp: "Expertise Transport", midRule: "PV lors de déplacements ou constructions de Routes" },
+    { name: "Citadelle de Fer", exp: "Expertise Militaire", midRule: "PV lors d'attaques ou gains de jetons Victoire/Ennemi" },
+    { name: "Grand Sanctuaire", exp: "Expertise Religion", midRule: "PV lors de constructions de Temples ou marqueurs d'Histoire" }
+];
+
 let state = {};
+
+function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateRivalSetup() {
+    const civ = pickRandom(CIV_ARCHETYPES);
+    const wonder = pickRandom(WONDER_ARCHETYPES);
+    const civStarterBld = pickRandom(DOMAINS);
+    const civHandDomains = [pickRandom(DOMAINS), pickRandom(DOMAINS)];
+    const wonderDomain = pickRandom(DOMAINS);
+    const wonderHandDomains = [pickRandom(DOMAINS), pickRandom(DOMAINS)];
+
+    return {
+        civ,
+        wonder,
+        civStarterBld,
+        civHandDomains,
+        wonderDomain,
+        wonderHandDomains
+    };
+}
 
 function resetGame() {
     const shuffledDom = [...DOMINATIONS].sort(() => Math.random() - 0.5);
+    const setup = generateRivalSetup();
+    const cardsPlayedInit = { prod: 0, comm: 0, trans: 0, mili: 0, reli: 0 };
+    // La carte Merveille compte comme la 1re carte jouée de sa couleur
+    cardsPlayedInit[setup.wonderDomain.id] = 1;
+
     state = {
-        turn: 1, // 1 to 12
+        turn: 1,
         rivalScore: 0,
         rivalHistTotal: 0,
         histByAge: { 1: 0, 2: 0, 3: 0 },
         gold: 5,
         cattle: 0,
         devTokens: 0,
-        bldCount: 1, // départ
-        cardsPlayed: { prod: 1, comm: 0, trans: 0, mili: 0, reli: 0 }, // 1 carte via Merveille
+        bldCount: 1, // 1 bâtiment de départ placé avec la Capitale
+        cardsPlayed: cardsPlayedInit,
         domainMarkers: { prod: false, comm: false, trans: false, mili: false, reli: false },
         dominations: { 1: shuffledDom[0], 2: shuffledDom[1], 3: shuffledDom[2] },
+        setup,
         finalBonusAdded: false,
         logs: []
     };
+
     document.getElementById("finalScoringPanel").style.display = "none";
     document.getElementById("finalBreakdown").innerText = "";
-    addLog("Nouvelle partie initialisée. Domination Âge I : " + state.dominations[1]);
+    document.getElementById("eventBanner").style.display = "none";
+    document.getElementById("actionBox").innerHTML = `
+        <div class="action-header">
+            <span class="badge">Mise en place</span>
+            <strong id="turnContext">Tour 1 — Âge I (Époque 1)</strong>
+        </div>
+        <p style="margin:0; line-height:1.5;">
+            Appliquez la mise en place tirée ci-dessus pour le Rival (Capitale + bâtiment de départ <strong>${setup.civStarterBld.bld}</strong>, 5 ors, main de 4 cartes).
+            Cliquez sur <strong>« Jouer le tour du Rival »</strong> lorsque c'est son tour.
+        </p>
+    `;
+
+    addLog(`Mise en place tirée : Civilisation "${civ.name}" (départ ${civStarterBld.bld}), Merveille "${wonder.name}" (${wonderDomain.label} = 1 carte). Domination Âge I : ${state.dominations[1]}`);
     renderAll();
+}
+
+function renderSetup() {
+    const s = state.setup;
+    const allStarter = [...s.civHandDomains, ...s.wonderHandDomains];
+    const tagsHtml = allStarter.map(d =>
+        `<span class="dom-tag" style="background:${d.color};">${d.label}</span>`
+    ).join("");
+
+    document.getElementById("setupBox").innerHTML = `
+        <div class="setup-header">
+            <strong>🎲 Mise en place tirée pour le Rival</strong>
+            <button class="outline" onclick="resetGame()">↻ Nouveau tirage de départ</button>
+        </div>
+        <div class="setup-grid">
+            <div class="setup-card">
+                <div><strong>Carte Civilisation :</strong> ${s.civ.name}</div>
+                <div style="font-size:0.82rem; color:var(--muted); margin-top:3px;">Fin de partie : ${s.civ.endRule}</div>
+                <div style="margin-top:6px;"><strong>Bâtiment de départ :</strong> ${s.civStarterBld.bld} (${s.civStarterBld.label})</div>
+            </div>
+            <div class="setup-card">
+                <div><strong>Carte Merveille :</strong> ${s.wonder.name}</div>
+                <div style="font-size:0.82rem; color:var(--muted); margin-top:3px;">En cours de partie : ${s.wonder.midRule}</div>
+                <div style="margin-top:6px;"><strong>Expertise départ :</strong> ${s.wonder.exp} • <strong>1re carte :</strong> ${s.wonderDomain.label}</div>
+            </div>
+        </div>
+        <div style="margin-top:10px; font-size:0.88rem;">
+            <strong>4 cartes de départ à prélever hors zone révélation :</strong>
+            <div class="tag-row">${tagsHtml}</div>
+        </div>
+    `;
 }
 
 function getAge(turn) {
@@ -463,12 +605,8 @@ function getEpochInAge(turn) {
 }
 
 function addLog(msg) {
-    state.logs.unshift(`T${state.turn} : ${msg}`);
+    state.logs.unshift(`T${state.turn > 12 ? 12 : state.turn} : ${msg}`);
     renderLog();
-}
-
-function pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
 }
 
 function playRivalTurn() {
@@ -509,7 +647,6 @@ function playRivalTurn() {
 
     addLog(`${step1.summary} | ${step2.summary}`);
 
-    // Vérifier si l'époque croise un évènement (à la fin de l'époque 2 ou 3 de chaque âge)
     const banner = document.getElementById("eventBanner");
     if (epoch === 2 || epoch === 3) {
         banner.style.display = "block";
@@ -518,7 +655,6 @@ function playRivalTurn() {
         banner.style.display = "none";
     }
 
-    // Fin d'âge automatique après le tour 4 ou 8
     const finishedTurn = state.turn;
     if (state.turn < 12) {
         state.turn++;
@@ -540,7 +676,6 @@ function generateCardAction(age, epochBonusVp, mult) {
     const dom = pickRandom(DOMAINS);
     const roll = Math.random();
 
-    // 45% : Jouer la carte pour son recto (Zone Réalisations + Marqueur d'Histoire)
     if (roll < 0.45) {
         state.cardsPlayed[dom.id]++;
         state.rivalHistTotal++;
@@ -562,7 +697,6 @@ function generateCardAction(age, epochBonusVp, mult) {
         };
     }
 
-    // 42% : Défausser sur le verso pour construire un bâtiment
     if (roll < 0.87) {
         state.bldCount = Math.min(25, state.bldCount + 1);
         const vp = Math.max(1, Math.round((1 + age * 0.75) * mult));
@@ -582,7 +716,6 @@ function generateCardAction(age, epochBonusVp, mult) {
         };
     }
 
-    // 13% : Défausser sur le verso pour obtenir 1 jeton Développement
     state.devTokens++;
     const vp = Math.max(1, Math.round(1.5 * mult));
     state.rivalScore += vp;
@@ -601,7 +734,7 @@ function triggerEndOfAgeScoring() {
     let ageGoldRival = 0;
     if (histCount > 0) {
         if (histCount > yourHist) ageGoldRival = 7;
-        else if (histCount === yourHist) ageGoldRival = 5; // (7+3)/2
+        else if (histCount === yourHist) ageGoldRival = 5;
         else ageGoldRival = 3;
     }
 
@@ -649,6 +782,8 @@ function computeFinalRivalScore() {
 }
 
 function renderAll() {
+    renderSetup();
+
     const ageNum = state.turn > 12 ? 3 : getAge(state.turn);
     const epochNum = state.turn > 12 ? 4 : getEpochInAge(state.turn);
 
@@ -664,9 +799,8 @@ function renderAll() {
     document.getElementById("uiDev").innerText = state.devTokens;
 
     if (state.turn <= 12) {
-        document.getElementById("turnContext").innerText = `Tour ${state.turn} — Âge ${["I","II","III"][ageNum - 1]} (Époque ${epochNum})`;
-    } else {
-        document.getElementById("turnContext").innerText = "Partie terminée — Décompte final";
+        const ctxEl = document.getElementById("turnContext");
+        if (ctxEl) ctxEl.innerText = `Tour ${state.turn} — Âge ${["I","II","III"][ageNum - 1]} (Époque ${epochNum})`;
     }
 
     const mode = document.getElementById("scoringMode").value;
