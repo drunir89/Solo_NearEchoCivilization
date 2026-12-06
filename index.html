@@ -31,7 +31,7 @@ select{width:auto}.log{max-height:160px;overflow:auto;font-size:14px;color:var(-
 :root[data-theme="dark"]{--sky1:#1d4a55}
 body{background:var(--bg) linear-gradient(180deg,var(--sky1) 0,var(--bg) 380px) no-repeat;min-height:100vh}
 .hero{text-align:center;padding:22px 0 16px;background:radial-gradient(ellipse 120px 36px at 18% 30%,rgba(255,255,255,.35),transparent),radial-gradient(ellipse 160px 40px at 84% 60%,rgba(255,255,255,.28),transparent)}
-.hero h1{font-size:clamp(48px,17vw,88px);letter-spacing:.28em;margin-right:-.28em;color:#fff;line-height:1;text-shadow:0 2px 16px rgba(10,35,45,.5)}
+.hero h1{font-size:clamp(48px,17vw,88px);letter-spacing:.28em;padding-left:.28em;overflow:hidden;color:#fff;line-height:1;text-shadow:0 2px 16px rgba(10,35,45,.5)}
 .tag{color:#fff;font-weight:600;font-size:15px;margin-top:8px;text-shadow:0 1px 6px rgba(10,35,45,.5)}
 .sub{color:#fff;text-align:center;font-size:14px;text-shadow:0 1px 6px rgba(10,35,45,.5)}
 .card{box-shadow:0 8px 22px rgba(10,35,45,.14);border-top:3px solid var(--acc)}
@@ -39,6 +39,7 @@ body{background:var(--bg) linear-gradient(180deg,var(--sky1) 0,var(--bg) 380px) 
 .sc b{line-height:1.1}
 .bar{display:block;height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.bar u{display:block;height:100%;background:var(--acc)}
 .step{font-size:17px;line-height:1.55}
+[hidden]{display:none!important}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;min-width:0;padding:4px 2px;font-size:13px;min-height:44px}
 @media (max-width:560px){main{padding:8px 10px 28px}.card{padding:12px}button{min-height:48px;font-size:17px}button.s{min-height:38px;padding:4px 14px}.row>button.p,.card>button.p,.card>p>button.p{width:100%}.grid{grid-template-columns:repeat(2,1fr)}.sc{min-width:0}.sc b{font-size:32px}input,select{font-size:16px;min-height:42px}select{max-width:100%;flex:1}.log{max-height:130px}}
 </style></head><body><main id="app"></main>
 <script>
@@ -46,13 +47,13 @@ const T=['Exploitation','Négoce','Route','Armée','Temple'],R=['Pierre','Argile
 D=['Production','Commerce','Transport','Militaire','Religion'],DC=['#5a8a2f','#c99a1a','#3b7cc4','#c0392b','#7e57c2'],
 DV=['Santé','Nourriture','Pouvoir','Culture','Artisanat'],EV=['Guerre civile','Grand froid','Inondation','Crise','Séisme','Invasion','Épidémie','Rébellion'],
 EX=[1,2,2,3,4],NG=[3,4,5,6,7],AGE=['I','II','III'];
-let S,ui={ev:0,mine:0,dom:'',tr:0,fin:0};
+let S,ui={tab:0,ev:0,el:0,mine:'',dt:0,dm2:'',db:'',ff:'A',m:{sets:0,bet:0,or:0,civ:0},v:[0,0,0,0,0],mm:[0,0,0,0,0],bv:[null,null,null,null,null],bc:0};
 const rnd=n=>Math.floor(Math.random()*n),sh=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function fresh(){return{age:0,tour:1,pv:0,gold:5,res:[0,0,0,0,0],b:[0,0,0,0,0],al:[0,0,0,0,0],cards:[0,0,0,0,0],mk:[0,0,0],dm:[0,0,0,0,0],dev:[0,0,0,0,0],vic:0,deck:[],steps:[],log:[],me:0,phase:'setup',done:0,hand:[0,0,0,0,0],civ:'',mi:0,cv:[0,0],mv:[0,0]}}
+function fresh(){return{age:0,tour:1,pv:0,gold:5,res:[0,0,0,0,0],b:[0,0,0,0,0],al:[0,0,0,0,0],cards:[0,0,0,0,0],mk:[0,0,0],dm:[0,0,0,0,0],dev:[0,0,0,0,0],vic:0,deck:[],steps:[],log:[],me:0,phase:'setup',done:0,mt:Array(12).fill(0),adr:null,ddr:null,hand:[0,0,0,0,0],civ:'',mi:0,cv:[0,0],mv:[0,0]}}
 function save(){try{localStorage.setItem('near-solo',JSON.stringify(S))}catch(e){}}
-function load(){try{let s=localStorage.getItem('near-solo');S=s?JSON.parse(s):fresh()}catch(e){S=fresh()}}
+function load(){try{let s=localStorage.getItem('near-solo');S=s?JSON.parse(s):fresh()}catch(e){S=fresh()}if(!S.mt){S.mt=Array(12).fill(0);for(let a=0;a<3;a++)S.mt[a*4]=S.mk[a]||0}}
 function low(a,mx){let m=Math.min(...a.map((v,i)=>v>=mx[i]?99:v/mx[i]*8));let c=a.map((v,i)=>i).filter(i=>(a[i]>=mx[i]?99:a[i]/mx[i]*8)==m);return c[rnd(c.length)]}
-function gain(r,n){for(let k=0;k<n;k++){if(S.res[r]<RM[r])S.res[r]++;else if(r==0)S.pv+=2;else if(r==3)S.mk[S.age]++}}
+function gain(r,n){for(let k=0;k<n;k++){if(S.res[r]<RM[r])S.res[r]++;else if(r==0)S.pv+=2;else if(r==3)addM(1)}}
 function act(c){
  if(c[0]=='B'){let i=+c[1],t=0;while(S.b[i]>=5&&t<5){i=(i+1)%5;t++}
   if(S.b[i]>=5)return act('V');
@@ -67,7 +68,7 @@ function act(c){
   S.steps.push({t:txt});return}
  if(c=='V'){let m=Math.min(...S.dev),c2=S.dev.map((v,i)=>i).filter(i=>S.dev[i]==m),i=c2[rnd(c2.length)];S.dev[i]++;
   S.steps.push({t:`<b>Prend un jeton Développement</b> : ${DV[i]} (carte défaussée face cachée).`});return}
- let k=+c[1];S.hand=S.hand||[0,0,0,0,0];let fh=S.hand[k]>0;if(fh)S.hand[k]--;S.cards[k]++;S.mk[S.age]++;S.pv+=2;
+ let k=+c[1];S.hand=S.hand||[0,0,0,0,0];let fh=S.hand[k]>0;if(fh)S.hand[k]--;S.cards[k]++;addM(1);S.pv+=2;
  let t=`<b>Joue une carte ${D[k]}</b> : ${fh?'prends une carte de sa main de départ de ce domaine et pose-la face visible chez le bot.':'prends la 1re carte de la zone révélation de ce domaine (sinon dessus du paquet) et pose-la face visible chez le bot.'} Place son marqueur Histoire sur l’époque en cours (+ bonus d’époque ; pour 2 PV forfaitaires déjà comptés). Coût, effet de la carte : ignorés.`;
  if(S.cards[k]==3){S.dm[k]=1;t+=` <b>3 cartes ${D[k]} : marqueur de domaine posé</b> (jeton Développement si tu n’as pas déjà fait ce domaine).`}
  S.steps.push({t})}
@@ -77,11 +78,43 @@ function cs(w,j){return `<select onchange="S.${w}[${j}]=+this.value;save()">${D.
 function valid(){S.hand=[0,0,0,0,0];[...S.cv,...S.mv].forEach(k=>S.hand[k]++);S.cards[MER[S.mi][1]]++;S.log.unshift(`Départ : ${S.civ} + ${MER[S.mi][0]}.`);S.phase='play';save();draw()}
 function adj(k,i,d){if(k=='res')S.res[i]=Math.min(RM[i],Math.max(0,S.res[i]+d));else if(k=='gold')S.gold=Math.max(0,S.gold+d);else if(k=='vic')S.vic=Math.max(0,S.vic+d);else if(k=='al')S.al[i]=Math.max(0,S.al[i]+d);else if(k=='dev')S.dev[i]=Math.max(0,S.dev[i]+d);else if(k=='pv')S.pv=Math.max(0,S.pv+d);else if(k=='cards'){S.cards[i]=Math.max(0,S.cards[i]+d);S.dm[i]=S.cards[i]>=3?1:0}save();draw()}
 function stp(k,i){return `<span class="row" style="margin-top:6px"><button class="s" aria-label="moins" onclick="adj('${k}',${i},-1)">−</button><button class="s" aria-label="plus" onclick="adj('${k}',${i},1)">+</button></span>`}
+const add=(a,b)=>a+b,DT=[['Guerre',()=>S.vic],['Commerce',()=>S.gold],['Expansion'],['Contrôle'],['Construction',()=>S.b.reduce(add,0)],['Développement',()=>S.dev.reduce(add,0)],['Population'],['Production',()=>S.res.reduce(add,0)],['Navigation'],['Science'],['Découverte'],['Réalisation',()=>S.cards.reduce(add,0)]],
+EC=['Il perd 1/2/3 cartes réalisées (retirées du jeu, objectifs de domaine ajustés).','Il perd 1/2/3 niveaux de ressource.','Compte ses bâtiments adjacents à une case de raz-de-marée : il en perd 1/2/3 au plus.','Il perd 3/5/7 ors (jamais sous 0).','Compte ses bâtiments sur une montagne ou à moins de 3 cases d’une montagne : il en perd 1/2/3 au plus.','Il perd 1/2/3 marqueurs Histoire sur les 2 dernières époques (celles qui précèdent l’évènement).','Compte ses bâtiments à moins de 3 cases de sa Capitale (Capitale exclue) : il en perd 1/2/3 au plus.','Compte ses bâtiments sur ou adjacents à une cité-État : il en perd 1/2/3 au plus, puis 1 jeton Ennemi sur chaque cité-État libre.'],
+UN={A:['niveaux','cartes jouées','groupes côtiers','jetons Victoire + Ennemi','bâtiments'],B:['ressources au max','domaines à 2 cartes ou +','types isolés','jetons Victoire + Ennemi','colonnes/lignes vides']};
+function sync(){S.mk=[0,1,2].map(a=>S.mt.slice(a*4,a*4+4).reduce(add,0))}
+function addM(n){S.mt[S.age*4+S.tour-1]+=n;sync()}
+function applyEv(){let a=S.age,n=[1,2,3][a],e=ui.ev,t=EV[e]+' (âge '+AGE[a]+') : ',l=0;const top=r=>r.indexOf(Math.max(...r));
+ if(e==0){for(let k=0;k<n;k++){let i=top(S.cards);if(S.cards[i]>0){S.cards[i]--;l++;if(S.cards[i]<3)S.dm[i]=0}}t+=`le bot perd ${l} carte(s) réalisée(s) sur ${n}.`}
+ else if(e==1){for(let k=0;k<n;k++){let i=top(S.res);if(S.res[i]>0){S.res[i]--;l++}}t+=`le bot perd ${l} niveau(x) de ressource sur ${n}.`}
+ else if(e==3){l=Math.min(S.gold,[3,5,7][a]);S.gold-=l;t+=`le bot perd ${l} ors.`}
+ else if(e==5){let c=S.age*4+S.tour-1;for(let k=0;k<n;k++){let i=(c>0&&S.mt[c-1]>S.mt[c])?c-1:c;if(S.mt[i]>0){S.mt[i]--;l++}}sync();t+=`le bot perd ${l} marqueur(s) Histoire sur ${n}.`}
+ else{let el=+ui.el||0,m=Math.min(n,el,S.al.reduce(add,0));for(let k=0;k<m;k++){S.al[top(S.al)]--;l++}t+=`le bot perd ${l} bâtiment(s) (${el} concerné(s), max ${n}). Retire-les au cimetière (corrige les types avec −/+ si besoin).`+(e==7?' Puis pose 1 jeton Ennemi sur chaque cité-État libre, les plus proches du centre d’abord.':'')}
+ S.log.unshift(t);save();draw()}
+function pv2(x,y,p,q){if(!x&&!y)return[0,0];if(x==y){let s=Math.floor((p+q)/2);return[s,s]}return x>y?[p,y>0?q:0]:[x>0?q:0,p]}
+const who=r=>r[0]>r[1]?'Tu gagnes':r[1]>r[0]?'Le bot gagne':r[0]?'Égalité':'Personne ne marque',pt=r=>`Toi <b>+${r[0]}</b> · Bot <b>+${r[1]}</b> — ${who(r)}`;
+function ddVal(){let f=DT[ui.dt||0][1];return ui.db!==''?+ui.db:(f?f():0)}
+function okAd(){let r=pv2(+ui.mine||0,S.mk[S.age],7,3);S.me+=r[0];S.pv+=r[1];S.adr=r;S.log.unshift(`Âge d’or ${AGE[S.age]} : toi +${r[0]} · bot +${r[1]}.`);save();draw()}
+function okDd(){let r=pv2(+ui.dm2||0,ddVal(),15,9);S.me+=r[0];S.pv+=r[1];S.ddr=r;S.log.unshift(`Domination ${DT[ui.dt][0]} (âge ${AGE[S.age]}) : toi +${r[0]} · bot +${r[1]}.`);save();draw()}
+function nextAge(){S.adr=S.ddr=null;ui.mine=ui.dm2=ui.db='';if(S.age==2)S.phase='final';else{S.age++;S.tour=1;S.phase='play';S.log.unshift(`— Âge ${AGE[S.age]} : retire les cartes de la zone révélation, révèle 1 carte par domaine, avance le pion Époque.`)}save();draw()}
+function ageHtml(){let a=S.age,t=DT[ui.dt||0],h=`<div class="card"><h2>Fin de l’âge ${AGE[a]}</h2><p class="mut">Deux décomptes séparés : l’âge d’or, puis la domination.</p></div>`;
+ h+=`<div class="card"><h2>1 · Âge d’or</h2><p>Tes marqueurs Histoire sur cet âge : <input type="number" min="0" value="${ui.mine}" onchange="ui.mine=this.value;draw()"> · bot : <b>${S.mk[a]}</b></p><p>7 PV au 1er, 3 PV au 2e (1 marqueur minimum).</p>`;
+ h+=S.adr?`<p class="ok">✔ ${pt(S.adr)}</p>`:`<p>${pt(pv2(+ui.mine||0,S.mk[a],7,3))}</p><button class="p" onclick="okAd()">Valider l’âge d’or</button>`;
+ h+=`</div><div class="card"><h2>2 · Domination</h2><p>Tuile de cet âge : <select onchange="ui.dt=+this.value;ui.db='';draw()">${DT.map((d,i)=>`<option value="${i}"${ui.dt==i?' selected':''}>${d[0]}</option>`).join('')}</select></p><p>Toi : <input type="number" min="0" value="${ui.dm2}" onchange="ui.dm2=this.value;draw()"> · Bot : <input type="number" min="0" value="${ddVal()}" onchange="ui.db=this.value;draw()"></p><p class="mut">${t[1]?'Valeur du bot calculée par l’appli, modifiable.':'Compte la valeur du bot sur le plateau.'} 15 PV au 1er, 9 PV au 2e.</p>`;
+ h+=S.ddr?`<p class="ok">✔ ${pt(S.ddr)}</p>`:`<p>${pt(pv2(+ui.dm2||0,ddVal(),15,9))}</p><button class="p" onclick="okDd()">Valider la domination</button>`;
+ h+=`</div>`;if(S.adr&&S.ddr)h+=`<button class="p" style="width:100%;margin-bottom:12px" onclick="nextAge()">${a==2?'Passer au calcul final':'Commencer l’âge '+AGE[a+1]}</button>`;return h}
+function dpts(f,k,v){if(f=='A')return[1,2,4,3,2][k]*v;let n=k==3?[2,4,6,9,12].filter(x=>v>=x).length:Math.min(v,5);return[0,4,9,16,25,36][n]}
+function botV(k){let o=ui.bv[k];if(o!=null&&o!=='')return+o;let B=ui.ff=='B';return k==0?(B?S.res.filter((x,i)=>x>=RM[i]).length:S.res.reduce(add,0)):k==1?(B?S.cards.filter(c=>c>=2).length:S.cards.reduce(add,0)):k==2?0:k==3?S.vic:(B?Math.max(S.b.filter(x=>x>=5).length,Math.min(...S.b)):S.al.reduce(add,0))}
+function finalHtml(){let f=ui.ff,m=ui.m,bs=Math.min(...S.dev),hm=15*(m.sets||0)+2*(m.bet||0)+2*Math.floor((m.or||0)/5)+(+m.civ||0),hb=15*bs+2*S.res[3]+2*Math.floor(S.gold/5)+(+ui.bc||0),sm=0,sb=0,r='';
+ const num=(v,js)=>`<input type="number" min="0" value="${v}" onchange="${js};draw()">`;
+ for(let k=0;k<5;k++){let pm=ui.mm[k]?dpts(f,k,ui.v[k]||0):0,pb=S.dm[k]?dpts(f,k,botV(k)):0;sm+=pm;sb+=pb;
+ r+=`<div class="cell" style="margin-bottom:8px"><b style="color:${DC[k]}">${D[k]}</b> <small style="display:inline">(${UN[f][k]})</small><div class="row"><span style="width:36px">Toi</span><label><input type="checkbox" style="width:auto" ${ui.mm[k]?'checked':''} onchange="ui.mm[${k}]=this.checked?1:0;draw()"> marqueur</label>${ui.mm[k]?num(ui.v[k]||0,`ui.v[${k}]=+this.value`)+` <b>${pm} PV</b>`:'<span class="mut">0 PV</span>'}</div><div class="row"><span style="width:36px">Bot</span><label><input type="checkbox" style="width:auto" ${S.dm[k]?'checked':''} onchange="S.dm[${k}]=this.checked?1:0;save();draw()"> marqueur</label>${S.dm[k]?num(botV(k),`ui.bv[${k}]=this.value`)+` <b>${pb} PV</b>`:'<span class="mut">0 PV</span>'}</div></div>`}
+ let tm=S.me+hm+sm,tb=S.pv+hb+sb;
+ return `<div class="card"><h2>Calcul final</h2><p class="mut">1 · Héritage des civilisations, 2 · objectifs de domaine.</p></div><div class="card"><h2>1 · Héritage des civilisations</h2><p><b>Toi</b> (15 PV par série de 5 développements différents, 2 PV par bétail, 2 PV par 5 ors, carte Civilisation)</p><div class="row"><label>Séries ${num(m.sets,'ui.m.sets=+this.value')}</label><label>Bétail ${num(m.bet,'ui.m.bet=+this.value')}</label><label>Ors ${num(m.or,'ui.m.or=+this.value')}</label><label>PV Civilisation ${num(m.civ,'ui.m.civ=+this.value')}</label></div><p><b>Total héritage : ${hm} PV</b></p><p><b>Bot</b> : ${bs} série(s) → ${15*bs} · bétail ${S.res[3]} → ${2*S.res[3]} · ors ${S.gold} → ${2*Math.floor(S.gold/5)}</p><p>PV de sa carte Civilisation (position de ses bâtiments) : ${num(ui.bc,'ui.bc=+this.value')}</p><p><b>Total héritage : ${hb} PV</b></p></div><div class="card"><h2>2 · Objectifs de domaine</h2><p>Face du plateau Histoire : <select onchange="ui.ff=this.value;draw()"><option value="A"${f=='A'?' selected':''}>A (beige)</option><option value="B"${f=='B'?' selected':''}>B (lauriers noirs)</option></select></p>${r}<p><b>Total domaines : toi ${sm} · bot ${sb}</b></p></div><div class="card"><h2>Score final</h2><p>Toi : ${S.me} (piste) + ${hm} + ${sm} = <b>${tm}</b><br>Bot : ${S.pv} (en jeu) + ${hb} + ${sb} = <b>${tb}</b></p><p class="${tm>tb?'ok':'bad'}"><b>${tm>tb?'Victoire !':tm==tb?'Égalité : le plus de marqueurs Histoire l’emporte':'Défaite'}</b></p></div>`}
 function turn(){S.steps=[];for(let i=0;i<2;i++){if(!S.deck.length)S.deck=sh(['B0','B1','B2','B3','B4','V','V','C0','C1','C2','C3','C4']);act(S.deck.pop())}
  S.phase='done';S.done=1;S.log.unshift(`Âge ${AGE[S.age]} · tour ${S.tour} : bot a joué.`);save();draw()}
 function army(i,ok){let s=S.steps[i];s.ask=0;if(ok){S.vic++;s.t+=` <span class="ok">Réussi : tu retires ton bâtiment (cimetière) ; le bot gagne 1 jeton Victoire.</span>`}else s.t+=` <span class="mut">Aucune cible à portée.</span>`;save();draw()}
 function next(){if(S.tour==4){S.phase='age';S.tour=4}else{S.tour++;S.phase='play'}S.steps=[];S.done=0;save();draw()}
-function event(){let n=[1,2,3][S.age],e=ui.ev,t=EV[e]+' : ';
+function eventOld(){let n=[1,2,3][S.age],e=ui.ev,t=EV[e]+' : ';
  let rmB=n=>{let l=0;for(let k=0;k<n;k++){let i=S.al.indexOf(Math.max(...S.al));if(S.al[i]>0){S.al[i]--;l++}}return l};
  if(e==0){for(let k=0;k<n;k++){let i=S.cards.indexOf(Math.max(...S.cards));if(S.cards[i]>0){S.cards[i]--;if(S.cards[i]<3)S.dm[i]=0}}t+=`le bot perd ${n} carte(s) réalisée(s) (retire-les).`}
  if(e==1){for(let k=0;k<n;k++){let i=S.res.indexOf(Math.max(...S.res));if(S.res[i]>0)S.res[i]--}t+=`le bot perd ${n} niveau(x) de ressource (les plus hauts).`}
@@ -112,23 +145,25 @@ function draw(){
  if(S.phase=='play')h+=`<div class="card"><h2>Tour du bot</h2><p class="mut">Joue d’abord tes 2 cartes et pioche. Puis lance le bot.</p><button class="p" onclick="turn()">Jouer le tour du bot</button></div>`;
  if(S.phase=='done'){h+=`<div class="card"><h2>Actions du bot</h2>`;S.steps.forEach((s,i)=>{h+=`<div class="step">${s.t}${s.ask?`<div class="row" style="margin-top:6px"><button class="s" onclick="army(${i},1)">Cible touchée</button><button class="s" onclick="army(${i},0)">Pas de cible</button></div>`:''}</div>`});
   h+=`<p class="mut">Ensuite le bot pioche 2 cartes : 1re carte de la révélation du domaine où il en a le moins, puis dessus du paquet (il n’a pas de main : ces cartes sont écartées).</p><button class="p" onclick="next()">${S.tour==4?'Fin de l’âge':'Tour suivant'}</button></div>`}
- if(S.phase=='age'){h+=`<div class="card"><h2>Fin de l’âge ${AGE[S.age]}</h2><p>Âge d’or : combien de marqueurs Histoire as-tu sur cet âge ? (bot : <b>${S.mk[S.age]}</b>)</p><input type="number" min="0" value="${ui.mine||0}" onchange="ui.mine=this.value" aria-label="Tes marqueurs">
+ if(S.phase=='age')h+=ageHtml();
+ if(S.phase=='ageOLD'){h+=`<div class="card"><h2>Fin de l’âge ${AGE[S.age]}</h2><p>Âge d’or : combien de marqueurs Histoire as-tu sur cet âge ? (bot : <b>${S.mk[S.age]}</b>)</p><input type="number" min="0" value="${ui.mine||0}" onchange="ui.mine=this.value" aria-label="Tes marqueurs">
   <p>Tuile Domination : qui est devant ?</p><div class="row">${[['me','Toi'],['bot','Bot'],['tie','Égalité'],['none','Personne']].map(x=>`<button class="${ui.dom==x[0]?'p':''}" onclick="ui.dom='${x[0]}';draw()">${x[1]}</button>`).join('')}</div>
   <p style="margin-top:12px"><button class="p" onclick="ageEnd()">Valider (+7/+3 âge d’or, +15/+9 domination)</button></p></div>`}
- if(S.phase=='final'){let l=fscore(),t=l.reduce((a,x)=>a+x[1],0);h+=`<div class="card"><h2>Fin de partie</h2><p>PV de sa carte Civilisation : <input type="number" min="0" value="${ui.cpv||0}" onchange="ui.cpv=this.value;draw()"></p><p>Groupes de bâtiments côtiers du bot (Transport) : <input type="number" min="0" value="${ui.tr||0}" onchange="ui.tr=this.value;draw()"></p>`;
+ if(S.phase=='final')h+=finalHtml();
+ if(S.phase=='finalOLD'){let l=fscore(),t=l.reduce((a,x)=>a+x[1],0);h+=`<div class="card"><h2>Fin de partie</h2><p>PV de sa carte Civilisation : <input type="number" min="0" value="${ui.cpv||0}" onchange="ui.cpv=this.value;draw()"></p><p>Groupes de bâtiments côtiers du bot (Transport) : <input type="number" min="0" value="${ui.tr||0}" onchange="ui.tr=this.value;draw()"></p>`;
   l.forEach(x=>h+=`<div class="row"><span style="flex:1">${x[0]}</span><b>${x[1]}</b></div>`);
   h+=`<p><b>Total bot : ${t}</b></p><p>Ton score final (carte Civilisation et domaines compris) : <input type="number" min="0" value="${ui.fin||0}" onchange="ui.fin=this.value;draw()"></p>`;
   let m=+ui.fin||0;h+=`<p class="${m>t?'ok':'bad'}"><b>${m>t?'Victoire !':m==t?'Égalité (aux marqueurs Histoire)':'Défaite'}</b> ${m} contre ${t}</p></div>`}
- h+=`<div class="card"><h2>État du bot</h2><div class="grid">`;
+ h+=`<div class="card"><h2>État du bot</h2><div class="tabs" role="tablist">${['Ressources','Bâtiments','Domaines','Dévelop.'].map((n,i)=>`<button role="tab" aria-selected="${ui.tab==i}" class="${ui.tab==i?'p':''}" onclick="ui.tab=${i};draw()">${n}</button>`).join('')}</div><div class="grid"${ui.tab==0?'':' hidden'}>`;
  R.forEach((r,i)=>h+=`<div class="cell"><small>${['🪨','🧱','🌲','🐄','🌾'][i]} ${r}</small><b>${S.res[i]}</b> / ${RM[i]}<i class="bar"><u style="width:${S.res[i]/RM[i]*100}%"></u></i>${stp('res',i)}</div>`);
- h+=`<div class="cell"><small>Ors</small><b>${S.gold}</b>${stp('gold',0)}</div><div class="cell"><small>Jetons Victoire</small><b>${S.vic}</b>${stp('vic',0)}</div></div><h2 style="margin-top:12px">Bâtiments posés</h2><div class="grid">`;
+ h+=`<div class="cell"><small>Ors</small><b>${S.gold}</b>${stp('gold',0)}</div><div class="cell"><small>Jetons Victoire</small><b>${S.vic}</b>${stp('vic',0)}</div></div><div${ui.tab==1?'':' hidden'}><div class="grid">`;
  T.forEach((t,i)=>h+=`<div class="cell"><small>${t}</small><b>${S.al[i]}</b> (${S.b[i]}/5 construits)${stp('al',i)}</div>`);
- h+=`</div><h2 style="margin-top:12px">Domaines</h2><div class="grid">`;
+ h+=`</div></div><div${ui.tab==2?'':' hidden'}><div class="grid">`;
  D.forEach((d,i)=>h+=`<div class="cell"><small><span class="dot" style="background:${DC[i]}"></span>${d}</small><b>${S.cards[i]}</b> carte(s)${S.dm[i]?' · ✔ marqueur':''}${stp('cards',i)}</div>`);
- h+=`</div><h2 style="margin-top:12px">Développements</h2><div class="grid">`;
+ h+=`</div></div><div${ui.tab==3?'':' hidden'}><div class="grid">`;
  DV.forEach((d,i)=>h+=`<div class="cell"><small>${d}</small><b>${S.dev[i]}</b>${stp('dev',i)}</div>`);
- h+=`</div><p class="mut">Marqueurs Histoire : ${S.mk.map((m,i)=>'âge '+AGE[i]+' = '+m).join(' · ')}</p></div>`;
- h+=`<div class="card"><h2>Évènement</h2><p class="mut">Quand le pion Époque croise le symbole évènement, retourne la tuile puis applique-la au bot.</p><div class="row"><select onchange="ui.ev=+this.value">${EV.map((e,i)=>`<option value="${i}"${ui.ev==i?' selected':''}>${e}</option>`).join('')}</select><button onclick="event()">Appliquer au bot</button></div></div>`;
+ h+=`</div></div><p class="mut">Marqueurs Histoire : ${S.mk.map((m,i)=>'âge '+AGE[i]+' = '+m).join(' · ')}</p></div>`;
+ h+=`<div class="card"><h2>Évènement</h2><p class="mut">${EC[ui.ev]}</p><div class="row"><select onchange="ui.ev=+this.value;draw()">${EV.map((e,i)=>`<option value="${i}"${ui.ev==i?' selected':''}>${e}</option>`).join('')}</select>${[2,4,6,7].includes(ui.ev)?`<label>Bâtiments du bot concernés <input type="number" min="0" value="${ui.el||0}" onchange="ui.el=this.value"></label>`:''}<button class="p" onclick="applyEv()">Appliquer au bot</button></div></div>`;
  h+=`<div class="card"><h2>Journal</h2><div class="log">${S.log.map(x=>`<div>${x}</div>`).join('')||'Rien pour l’instant.'}</div><p class="mut" style="margin:10px 0 6px">Mise en place : ajoute au bot sa Capitale, un bâtiment de départ et 5 ors à la main si besoin.</p><button onclick="reset()">Nouvelle partie</button></div>`;
  A.innerHTML=h}
 load();draw();
