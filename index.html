@@ -1,833 +1,133 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEAR : L'Écho des Civilisations — Mode Solo</title>
-    <style>
-        :root {
-            --bg: #efe7d6;
-            --card: #fffdf8;
-            --ink: #251f1a;
-            --muted: #675c50;
-            --gold: #b47b1e;
-            --prod: #4e7c3a;
-            --comm: #c98a1e;
-            --trans: #2c6fa3;
-            --mili: #b3392b;
-            --reli: #6c468f;
-            --border: #d4c6ae;
-        }
-
-        * { box-sizing: border-box; }
-
-        body {
-            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-            background: var(--bg);
-            color: var(--ink);
-            margin: 0;
-            padding: 16px;
-            display: flex;
-            justify-content: center;
-        }
-
-        .app {
-            max-width: 800px;
-            width: 100%;
-            background: var(--card);
-            border: 2px solid var(--border);
-            border-radius: 14px;
-            padding: 22px;
-            box-shadow: 0 10px 26px rgba(0,0,0,0.08);
-        }
-
-        header {
-            text-align: center;
-            border-bottom: 2px solid var(--border);
-            padding-bottom: 12px;
-            margin-bottom: 18px;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 1.7rem;
-            letter-spacing: 1px;
-            color: var(--gold);
-        }
-
-        header p {
-            margin: 4px 0 0;
-            color: var(--muted);
-            font-size: 0.95rem;
-        }
-
-        .top-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: space-between;
-            align-items: center;
-            background: #f5efe3;
-            padding: 12px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            margin-bottom: 16px;
-        }
-
-        select, button {
-            font-family: inherit;
-            font-size: 0.92rem;
-            border-radius: 8px;
-            padding: 8px 12px;
-            cursor: pointer;
-            border: 1px solid var(--border);
-        }
-
-        select {
-            background: #fff;
-            color: var(--ink);
-        }
-
-        button.primary {
-            background: var(--gold);
-            color: #fff;
-            border: none;
-            font-weight: 700;
-            font-size: 1.08rem;
-            padding: 14px 18px;
-            width: 100%;
-            box-shadow: 0 4px 10px rgba(180, 123, 30, 0.25);
-        }
-
-        button.primary:hover { filter: brightness(0.95); }
-
-        button.secondary {
-            background: #3d352e;
-            color: #fff;
-            border: none;
-        }
-
-        button.outline {
-            background: #fff;
-            color: var(--ink);
-            border: 1px solid var(--border);
-        }
-
-        .setup-box {
-            background: #f8f3e8;
-            border: 1px solid var(--gold);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 16px;
-        }
-
-        .setup-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 8px;
-        }
-
-        .setup-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 600px) {
-            .setup-grid { grid-template-columns: 1fr; }
-        }
-
-        .setup-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 10px;
-        }
-
-        .tag-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 6px;
-        }
-
-        .dom-tag {
-            padding: 3px 9px;
-            border-radius: 999px;
-            color: #fff;
-            font-size: 0.78rem;
-            font-weight: 700;
-        }
-
-        .timeline-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .pill {
-            background: #faf6ee;
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            padding: 10px;
-            text-align: center;
-        }
-
-        .pill .val {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--ink);
-        }
-
-        .pill .lbl {
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: var(--muted);
-            letter-spacing: 0.4px;
-        }
-
-        .rival-board {
-            background: #faf6ee;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 16px;
-        }
-
-        .rival-board h3 {
-            margin: 0 0 10px;
-            font-size: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-
-        .domains-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        @media (max-width: 600px) {
-            .domains-grid { grid-template-columns: repeat(2, 1fr); }
-            .timeline-bar { grid-template-columns: repeat(2, 1fr); }
-        }
-
-        .dom-card {
-            background: #fff;
-            border: 1px solid var(--border);
-            border-top: 4px solid var(--gold);
-            border-radius: 8px;
-            padding: 8px;
-            text-align: center;
-            font-size: 0.85rem;
-        }
-
-        .dom-card.prod { border-top-color: var(--prod); }
-        .dom-card.comm { border-top-color: var(--comm); }
-        .dom-card.trans { border-top-color: var(--trans); }
-        .dom-card.mili { border-top-color: var(--mili); }
-        .dom-card.reli { border-top-color: var(--reli); }
-
-        .dom-name { font-weight: 700; margin-bottom: 4px; }
-        .dom-stat { font-size: 0.8rem; color: var(--muted); }
-        .dom-goal {
-            margin-top: 5px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 2px 6px;
-            border-radius: 999px;
-            background: #eee7d8;
-            display: inline-block;
-        }
-        .dom-goal.active {
-            background: var(--gold);
-            color: #fff;
-        }
-
-        .rival-counters {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 0.9rem;
-            justify-content: space-between;
-            border-top: 1px dashed var(--border);
-            padding-top: 10px;
-        }
-
-        .action-box {
-            border: 2px solid var(--gold);
-            background: #fff;
-            border-radius: 12px;
-            padding: 18px;
-            margin: 14px 0;
-        }
-
-        .action-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            background: var(--gold);
-            color: #fff;
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
-
-        .step-card {
-            background: #faf6ee;
-            border-left: 4px solid var(--gold);
-            padding: 10px 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-            font-size: 0.95rem;
-            line-height: 1.45;
-        }
-
-        .alert-banner {
-            background: #7f1d1d;
-            color: #fff;
-            padding: 12px 14px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-            font-weight: 600;
-            display: none;
-        }
-
-        .scoring-panel {
-            background: #f5efe3;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 14px;
-            margin-top: 14px;
-        }
-
-        .scoring-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            margin: 8px 0;
-            font-size: 0.92rem;
-            flex-wrap: wrap;
-        }
-
-        .scoring-row input {
-            width: 85px;
-            padding: 5px 8px;
-            border-radius: 6px;
-            border: 1px solid var(--border);
-            text-align: right;
-        }
-
-        .log {
-            margin-top: 16px;
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-        }
-
-        .log ul {
-            max-height: 150px;
-            overflow-y: auto;
-            padding-left: 18px;
-            margin: 6px 0 0;
-            font-size: 0.88rem;
-            color: var(--muted);
-        }
-    </style>
-</head>
-<body>
-<div class="app">
-    <header>
-        <h1>NEAR — L'ÉCHO DES CIVILISATIONS</h1>
-        <p>Compagnon Solo (Automa Rival) • 3 Âges • 12 Tours</p>
-    </header>
-
-    <div class="top-controls">
-        <div>
-            <label for="diff"><strong>Difficulté :</strong></label>
-            <select id="diff" onchange="resetGame()">
-                <option value="easy">Aube (Facile)</option>
-                <option value="normal" selected>Antiquité (Normal)</option>
-                <option value="hard">Légende (Difficile)</option>
-            </select>
-        </div>
-        <div>
-            <label for="scoringMode"><strong>Objectifs Domaine :</strong></label>
-            <select id="scoringMode" onchange="renderAll()">
-                <option value="A" selected>Face A — Classique (lauriers beiges)</option>
-                <option value="B">Face B — Expert (lauriers noirs)</option>
-            </select>
-        </div>
-        <button class="secondary" onclick="resetGame()">Nouvelle Partie</button>
-    </div>
-
-    <div class="setup-box" id="setupBox"></div>
-
-    <div id="eventBanner" class="alert-banner"></div>
-
-    <div class="timeline-bar">
-        <div class="pill">
-            <div class="val" id="uiAge">Âge I</div>
-            <div class="lbl">Millénaire en cours</div>
-        </div>
-        <div class="pill">
-            <div class="val" id="uiTurn">1 / 12</div>
-            <div class="lbl">Tour de jeu</div>
-        </div>
-        <div class="pill">
-            <div class="val" id="uiRivalScore">0</div>
-            <div class="lbl">Score Rival (PV)</div>
-        </div>
-        <div class="pill">
-            <div class="val" id="uiRivalHist">0</div>
-            <div class="lbl">Marqueurs Histoire Rival</div>
-        </div>
-    </div>
-
-    <div class="rival-board">
-        <h3>
-            <span>Civilisation du Rival</span>
-            <span id="uiDomTitle" style="font-size:0.85rem; color:var(--gold);"></span>
-        </h3>
-        <div class="domains-grid" id="domainsGrid"></div>
-        <div class="rival-counters">
-            <span>⛺ Bâtiments posés : <strong id="uiBldCount">1</strong></span>
-            <span>🪙 Or estimé : <strong id="uiGold">5</strong></span>
-            <span>🐄 Bétail : <strong id="uiCattle">0</strong></span>
-            <span>✨ Développements : <strong id="uiDev">0</strong></span>
-        </div>
-    </div>
-
-    <div class="action-box" id="actionBox">
-        <div class="action-header">
-            <span class="badge">Mise en place</span>
-            <strong id="turnContext">Tour 1 — Âge I (Époque 1)</strong>
-        </div>
-        <p style="margin:0; line-height:1.5;">
-            Appliquez la mise en place tirée ci-dessus pour le Rival (Capitale + bâtiment de départ, 5 ors, main de départ de 4 cartes et Merveille).
-            Cliquez sur <strong>« Jouer le tour du Rival »</strong> lorsque c'est son tour.
-        </p>
-    </div>
-
-    <button class="primary" id="btnPlayTurn" onclick="playRivalTurn()">▶ Jouer le tour du Rival</button>
-
-    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-        <button class="outline" style="flex:1;" onclick="triggerEndOfAgeScoring()">🏆 Scoring de Fin d'Âge</button>
-        <button class="outline" style="flex:1;" onclick="toggleFinalScoring()">📜 Décompte Fin de Partie</button>
-    </div>
-
-    <div id="finalScoringPanel" class="scoring-panel" style="display:none;">
-        <h3 style="margin-top:0;">Décompte Final du Rival</h3>
-        <div class="scoring-row">
-            <span>Nombre de développements différents du Rival (15 PV / série de 5) :</span>
-            <input type="number" id="inUniqueDev" value="2" min="0" max="5">
-        </div>
-        <div class="scoring-row">
-            <span>PV issus de la carte Civilisation du Rival :</span>
-            <input type="number" id="inCivVp" value="12" min="0" step="1">
-        </div>
-        <div class="scoring-row">
-            <span>PV issus des Objectifs de Domaine activés (selon votre estimation) :</span>
-            <input type="number" id="inDomVp" value="18" min="0" step="1">
-        </div>
-        <button class="secondary" style="width:100%; margin-top:8px;" onclick="computeFinalRivalScore()">Ajouter au score du Rival</button>
-        <div id="finalBreakdown" style="margin-top:10px; font-weight:600; color:var(--gold);"></div>
-    </div>
-
-    <div class="log">
-        <strong>Journal de partie :</strong>
-        <ul id="logList"></ul>
-    </div>
-</div>
-
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEAR · Mode solo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eff1;--card:#fff;--ink:#17343a;--mut:#5b7479;--acc:#b07a1e;--line:#c5d3d6;--ok:#2f7d4f;--bad:#b3392d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2226;--card:#173238;--ink:#e6f0f1;--mut:#92acb0;--acc:#e0aa4b;--line:#2b4a51;--ok:#6fcf97;--bad:#ff8a7a}}
+:root[data-theme="dark"]{--bg:#0f2226;--card:#173238;--ink:#e6f0f1;--mut:#92acb0;--acc:#e0aa4b;--line:#2b4a51;--ok:#6fcf97;--bad:#ff8a7a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+h1{font-size:34px;letter-spacing:.5px}h2{font-size:22px;margin-bottom:8px}
+.sub{color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sc{flex:1;min-width:130px;text-align:center}.sc b{display:block;font:700 38px "Cormorant Garamond",serif;color:var(--acc)}
+button{font:inherit;font-weight:600;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer;min-height:40px}
+button.p{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.s{padding:2px 10px;min-height:30px}
+.step{border-left:5px solid var(--acc);padding:6px 10px;margin:8px 0;background:var(--bg);border-radius:0 6px 6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}
+.cell{border:1px solid var(--line);border-radius:6px;padding:6px 8px}.cell small{color:var(--mut);display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:90px}
+select{width:auto}.log{max-height:160px;overflow:auto;font-size:14px;color:var(--mut)}
+.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+:root{--sky1:#4a86a3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#1d4a55}}
+:root[data-theme="dark"]{--sky1:#1d4a55}
+body{background:var(--bg) linear-gradient(180deg,var(--sky1) 0,var(--bg) 380px) no-repeat;min-height:100vh}
+.hero{text-align:center;padding:22px 0 16px;background:radial-gradient(ellipse 120px 36px at 18% 30%,rgba(255,255,255,.35),transparent),radial-gradient(ellipse 160px 40px at 84% 60%,rgba(255,255,255,.28),transparent)}
+.hero h1{font-size:clamp(48px,17vw,88px);letter-spacing:.28em;margin-right:-.28em;color:#fff;line-height:1;text-shadow:0 2px 16px rgba(10,35,45,.5)}
+.tag{color:#fff;font-weight:600;font-size:15px;margin-top:8px;text-shadow:0 1px 6px rgba(10,35,45,.5)}
+.sub{color:#fff;text-align:center;font-size:14px;text-shadow:0 1px 6px rgba(10,35,45,.5)}
+.card{box-shadow:0 8px 22px rgba(10,35,45,.14);border-top:3px solid var(--acc)}
+.score{position:sticky;top:6px;z-index:5}
+.sc b{line-height:1.1}
+.bar{display:block;height:6px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}.bar u{display:block;height:100%;background:var(--acc)}
+.step{font-size:17px;line-height:1.55}
+@media (max-width:560px){main{padding:8px 10px 28px}.card{padding:12px}button{min-height:48px;font-size:17px}button.s{min-height:38px;padding:4px 14px}.row>button.p,.card>button.p,.card>p>button.p{width:100%}.grid{grid-template-columns:repeat(2,1fr)}.sc{min-width:0}.sc b{font-size:32px}input,select{font-size:16px;min-height:42px}select{max-width:100%;flex:1}.log{max-height:130px}}
+</style></head><body><main id="app"></main>
 <script>
-const DOMAINS = [
-    { id: "prod", label: "Production", bld: "Exploitation", color: "#4e7c3a", cls: "prod", domGoal: "1 PV / niveau ressource" },
-    { id: "comm", label: "Commerce", bld: "Négoce", color: "#c98a1e", cls: "comm", domGoal: "2 PV / carte Réalisations" },
-    { id: "trans", label: "Transport", bld: "Route", color: "#2c6fa3", cls: "trans", domGoal: "4 PV / bât. ou groupe côtier" },
-    { id: "mili", label: "Militaire", bld: "Armée", color: "#b3392b", cls: "mili", domGoal: "3 PV / jeton Victoire & Ennemi" },
-    { id: "reli", label: "Religion", bld: "Temple", color: "#6c468f", cls: "reli", domGoal: "2 PV / bâtiment en jeu" }
-];
-
-const DOMINATIONS = [
-    "Guerre (Victoires + Ennemis)",
-    "Population (Piste Blé)",
-    "Commerce (Pièces d'or)",
-    "Production (Niveaux ressources)",
-    "Expansion (Bâtiments côtiers)",
-    "Navigation (Routes côtières)",
-    "Contrôle (Bâtiments sur Cités-États)",
-    "Science (Tuiles Expertise)",
-    "Réalisation (Cartes zone Réalisations)",
-    "Développement (Jetons Développement)",
-    "Construction (Bâtiments construits)",
-    "Découverte (Jetons Ruine)"
-];
-
-const CIV_ARCHETYPES = [
-    { name: "Bâtisseurs des Montagnes", endRule: "PV par bâtiment adjacent à une Montagne" },
-    { name: "Navigateurs des Mers", endRule: "PV par bâtiment ou groupe côtier / sur tuile côtière" },
-    { name: "Gardien des Cités-États", endRule: "PV par bâtiment sur ou adjacent à une Cité-État" },
-    { name: "Maîtres des Terres Fertiles", endRule: "PV par bâtiment sur Champs / Plaines / Forêts" },
-    { name: "Explorateurs des Ruines", endRule: "PV selon diversité des territoires occupés" }
-];
-
-const WONDER_ARCHETYPES = [
-    { name: "Grand Aqueduc", exp: "Expertise Production", midRule: "PV lors de la construction d'Exploitations / ressources" },
-    { name: "Port Franc", exp: "Expertise Commerce", midRule: "PV lors de gains d'or ou constructions de Négoces" },
-    { name: "Voie Impériale", exp: "Expertise Transport", midRule: "PV lors de déplacements ou constructions de Routes" },
-    { name: "Citadelle de Fer", exp: "Expertise Militaire", midRule: "PV lors d'attaques ou gains de jetons Victoire/Ennemi" },
-    { name: "Grand Sanctuaire", exp: "Expertise Religion", midRule: "PV lors de constructions de Temples ou marqueurs d'Histoire" }
-];
-
-let state = {};
-
-function pickRandom(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function generateRivalSetup() {
-    const civ = pickRandom(CIV_ARCHETYPES);
-    const wonder = pickRandom(WONDER_ARCHETYPES);
-    const civStarterBld = pickRandom(DOMAINS);
-    const civHandDomains = [pickRandom(DOMAINS), pickRandom(DOMAINS)];
-    const wonderDomain = pickRandom(DOMAINS);
-    const wonderHandDomains = [pickRandom(DOMAINS), pickRandom(DOMAINS)];
-
-    return {
-        civ,
-        wonder,
-        civStarterBld,
-        civHandDomains,
-        wonderDomain,
-        wonderHandDomains
-    };
-}
-
-function resetGame() {
-    const shuffledDom = [...DOMINATIONS].sort(() => Math.random() - 0.5);
-    const setup = generateRivalSetup();
-    const cardsPlayedInit = { prod: 0, comm: 0, trans: 0, mili: 0, reli: 0 };
-    // La carte Merveille compte comme la 1re carte jouée de sa couleur
-    cardsPlayedInit[setup.wonderDomain.id] = 1;
-
-    state = {
-        turn: 1,
-        rivalScore: 0,
-        rivalHistTotal: 0,
-        histByAge: { 1: 0, 2: 0, 3: 0 },
-        gold: 5,
-        cattle: 0,
-        devTokens: 0,
-        bldCount: 1, // 1 bâtiment de départ placé avec la Capitale
-        cardsPlayed: cardsPlayedInit,
-        domainMarkers: { prod: false, comm: false, trans: false, mili: false, reli: false },
-        dominations: { 1: shuffledDom[0], 2: shuffledDom[1], 3: shuffledDom[2] },
-        setup,
-        finalBonusAdded: false,
-        logs: []
-    };
-
-    document.getElementById("finalScoringPanel").style.display = "none";
-    document.getElementById("finalBreakdown").innerText = "";
-    document.getElementById("eventBanner").style.display = "none";
-    document.getElementById("actionBox").innerHTML = `
-        <div class="action-header">
-            <span class="badge">Mise en place</span>
-            <strong id="turnContext">Tour 1 — Âge I (Époque 1)</strong>
-        </div>
-        <p style="margin:0; line-height:1.5;">
-            Appliquez la mise en place tirée ci-dessus pour le Rival (Capitale + bâtiment de départ <strong>${setup.civStarterBld.bld}</strong>, 5 ors, main de 4 cartes).
-            Cliquez sur <strong>« Jouer le tour du Rival »</strong> lorsque c'est son tour.
-        </p>
-    `;
-
-    addLog(`Mise en place tirée : Civilisation "${civ.name}" (départ ${civStarterBld.bld}), Merveille "${wonder.name}" (${wonderDomain.label} = 1 carte). Domination Âge I : ${state.dominations[1]}`);
-    renderAll();
-}
-
-function renderSetup() {
-    const s = state.setup;
-    const allStarter = [...s.civHandDomains, ...s.wonderHandDomains];
-    const tagsHtml = allStarter.map(d =>
-        `<span class="dom-tag" style="background:${d.color};">${d.label}</span>`
-    ).join("");
-
-    document.getElementById("setupBox").innerHTML = `
-        <div class="setup-header">
-            <strong>🎲 Mise en place tirée pour le Rival</strong>
-            <button class="outline" onclick="resetGame()">↻ Nouveau tirage de départ</button>
-        </div>
-        <div class="setup-grid">
-            <div class="setup-card">
-                <div><strong>Carte Civilisation :</strong> ${s.civ.name}</div>
-                <div style="font-size:0.82rem; color:var(--muted); margin-top:3px;">Fin de partie : ${s.civ.endRule}</div>
-                <div style="margin-top:6px;"><strong>Bâtiment de départ :</strong> ${s.civStarterBld.bld} (${s.civStarterBld.label})</div>
-            </div>
-            <div class="setup-card">
-                <div><strong>Carte Merveille :</strong> ${s.wonder.name}</div>
-                <div style="font-size:0.82rem; color:var(--muted); margin-top:3px;">En cours de partie : ${s.wonder.midRule}</div>
-                <div style="margin-top:6px;"><strong>Expertise départ :</strong> ${s.wonder.exp} • <strong>1re carte :</strong> ${s.wonderDomain.label}</div>
-            </div>
-        </div>
-        <div style="margin-top:10px; font-size:0.88rem;">
-            <strong>4 cartes de départ à prélever hors zone révélation :</strong>
-            <div class="tag-row">${tagsHtml}</div>
-        </div>
-    `;
-}
-
-function getAge(turn) {
-    if (turn <= 4) return 1;
-    if (turn <= 8) return 2;
-    return 3;
-}
-
-function getEpochInAge(turn) {
-    return ((turn - 1) % 4) + 1;
-}
-
-function addLog(msg) {
-    state.logs.unshift(`T${state.turn > 12 ? 12 : state.turn} : ${msg}`);
-    renderLog();
-}
-
-function playRivalTurn() {
-    if (state.turn > 12) {
-        alert("Les 12 tours (3 Âges) sont terminés ! Utilisez le Décompte Fin de Partie.");
-        return;
-    }
-
-    const diff = document.getElementById("diff").value;
-    const age = getAge(state.turn);
-    const epoch = getEpochInAge(state.turn);
-    const epochBonusVp = age === 1 ? 1 : (age === 2 ? 2 : 3);
-    const mult = diff === "hard" ? 1.3 : (diff === "easy" ? 0.75 : 1);
-
-    const step1 = generateCardAction(age, epochBonusVp, mult);
-    const step2 = generateCardAction(age, epochBonusVp, mult);
-
-    const revealedCards = [];
-    if (step1.revealed) revealedCards.push(step1.revealed);
-    if (step2.revealed) revealedCards.push(step2.revealed);
-
-    const box = document.getElementById("actionBox");
-    box.innerHTML = `
-        <div class="action-header">
-            <span class="badge">Tour du Rival — Âge ${["I","II","III"][age-1]} (Époque ${epoch})</span>
-            <strong>Tour ${state.turn} / 12</strong>
-        </div>
-        <div class="step-card"><strong>Carte 1 :</strong> ${step1.text}</div>
-        <div class="step-card"><strong>Carte 2 :</strong> ${step2.text}</div>
-        <div class="step-card" style="border-left-color:#3d352e; background:#f2ede2;">
-            <strong>Fin du tour du Rival :</strong>
-            ${revealedCards.length > 0
-                ? `Placez face visible dans la zone Révélation (sous les paquets correspondants) : <strong>${revealedCards.join(" et ")}</strong>.`
-                : `Aucune carte défaussée sur son verso ce tour-ci.`}
-            Le Rival pioche 2 cartes dans la réserve.
-        </div>
-    `;
-
-    addLog(`${step1.summary} | ${step2.summary}`);
-
-    const banner = document.getElementById("eventBanner");
-    if (epoch === 2 || epoch === 3) {
-        banner.style.display = "block";
-        banner.innerText = `⚡ ÉVÈNEMENT D'ÂGE ${["I","II","III"][age-1]} : Si le pion Époque croise le symbole Évènement en avançant, révélez la tuile Évènement et appliquez son effet (intensité ${age}x).`;
-    } else {
-        banner.style.display = "none";
-    }
-
-    const finishedTurn = state.turn;
-    if (state.turn < 12) {
-        state.turn++;
-    } else {
-        state.turn = 13;
-        document.getElementById("finalScoringPanel").style.display = "block";
-    }
-
-    renderAll();
-
-    if (finishedTurn === 4 || finishedTurn === 8) {
-        setTimeout(() => {
-            alert(`Fin de l'Âge ${finishedTurn === 4 ? "I" : "II"} ! N'oubliez pas de lancer le Scoring de Fin d'Âge (Âge d'or + Domination).`);
-        }, 120);
-    }
-}
-
-function generateCardAction(age, epochBonusVp, mult) {
-    const dom = pickRandom(DOMAINS);
-    const roll = Math.random();
-
-    if (roll < 0.45) {
-        state.cardsPlayed[dom.id]++;
-        state.rivalHistTotal++;
-        state.histByAge[age]++;
-        const gainedVp = Math.max(1, Math.round((epochBonusVp + age) * mult));
-        state.rivalScore += gainedVp;
-
-        let goalMsg = "";
-        if (state.cardsPlayed[dom.id] >= 3 && !state.domainMarkers[dom.id]) {
-            state.domainMarkers[dom.id] = true;
-            state.devTokens++;
-            goalMsg = ` 🎯 <strong>3e carte ${dom.label} !</strong> Le Rival place 1 marqueur d'Histoire sur l'objectif <em>${dom.label}</em> et gagne 1 jeton Développement.`;
-        }
-
-        return {
-            revealed: null,
-            text: `Joue une carte <strong>${dom.label}</strong> en zone Réalisations. Place 1 marqueur d'Histoire sur l'époque en cours (+${epochBonusVp} PV d'époque, +${gainedVp} PV estimés au total).${goalMsg}`,
-            summary: `Réalisation ${dom.label} (+${gainedVp} PV)`
-        };
-    }
-
-    if (roll < 0.87) {
-        state.bldCount = Math.min(25, state.bldCount + 1);
-        const vp = Math.max(1, Math.round((1 + age * 0.75) * mult));
-        state.rivalScore += vp;
-        if (dom.id === "comm") state.gold += 3;
-        if (dom.id === "prod") state.cattle += 1;
-
-        let bldDetail = "";
-        if (dom.id === "mili") bldDetail = " Attaque un jeton Ennemi ou un bâtiment proche (+1 jeton Victoire/Ennemi).";
-        if (dom.id === "reli") bldDetail = " Active l'effet Temple (détruire un bâtiment du plateau ou reconstruire).";
-        if (dom.id === "trans") bldDetail = " Déplace sa Route ou un bâtiment adjacent vers un territoire libre.";
-
-        return {
-            revealed: `${dom.label} (${dom.bld})`,
-            text: `Défausse une carte <strong>${dom.label}</strong> pour construire <strong>1 ${dom.bld}</strong> sur une case libre adjacente à sa civilisation (gagne la ressource du territoire).${bldDetail} (+${vp} PV estimés).`,
-            summary: `Bâtiment ${dom.bld} (+${vp} PV)`
-        };
-    }
-
-    state.devTokens++;
-    const vp = Math.max(1, Math.round(1.5 * mult));
-    state.rivalScore += vp;
-    return {
-        revealed: `${dom.label} (Développement)`,
-        text: `Défausse une carte <strong>${dom.label}</strong> pour gagner <strong>1 jeton Développement</strong> dans sa zone Civilisation (+${vp} PV estimés).`,
-        summary: `Développement ${dom.label} (+${vp} PV)`
-    };
-}
-
-function triggerEndOfAgeScoring() {
-    const currentAge = state.turn <= 5 ? 1 : (state.turn <= 9 ? 2 : 3);
-    const histCount = state.histByAge[currentAge];
-    const yourHist = parseInt(prompt(`Scoring Âge ${["I","II","III"][currentAge-1]} — Âge d'or (7 / 3 / 1 PV) :\nLe Rival a ${histCount} marqueur(s) d'Histoire sur cet Âge.\nCombien avez-vous de marqueurs d'Histoire sur cet Âge ?`, "2") || "0", 10);
-
-    let ageGoldRival = 0;
-    if (histCount > 0) {
-        if (histCount > yourHist) ageGoldRival = 7;
-        else if (histCount === yourHist) ageGoldRival = 5;
-        else ageGoldRival = 3;
-    }
-
-    const domCondition = state.dominations[currentAge];
-    const domResult = prompt(`Domination de l'Âge ${["I","II","III"][currentAge-1]} : ${domCondition}\nQuel classement attribuez-vous au Rival ?\n- "1" pour 15 PV\n- "2" pour 9 PV\n- "3" pour 3 PV\n- "0" pour 0 PV`, "2");
-
-    let domVpRival = 0;
-    if (domResult === "1") domVpRival = 15;
-    else if (domResult === "2") domVpRival = 9;
-    else if (domResult === "3") domVpRival = 3;
-
-    const gained = ageGoldRival + domVpRival;
-    state.rivalScore += gained;
-    addLog(`Scoring Âge ${["I","II","III"][currentAge-1]} : Âge d'or ${ageGoldRival} PV + Domination ${domVpRival} PV = +${gained} PV pour le Rival.`);
-    renderAll();
-}
-
-function toggleFinalScoring() {
-    const panel = document.getElementById("finalScoringPanel");
-    panel.style.display = panel.style.display === "none" ? "block" : "none";
-}
-
-function computeFinalRivalScore() {
-    if (state.finalBonusAdded) {
-        alert("Le bonus de fin de partie a déjà été ajouté au score du Rival (réinitialisez pour refaire un calcul).");
-        return;
-    }
-    const uniqueDev = Math.max(0, parseInt(document.getElementById("inUniqueDev").value || "0", 10));
-    const civVp = Math.max(0, parseInt(document.getElementById("inCivVp").value || "0", 10));
-    const domVp = Math.max(0, parseInt(document.getElementById("inDomVp").value || "0", 10));
-
-    const devSetsVp = Math.floor(uniqueDev / 5) * 15;
-    const cattleVp = state.cattle * 2;
-    const goldVp = Math.floor(state.gold / 5) * 2;
-    const heritageVp = devSetsVp + cattleVp + goldVp + civVp;
-    const totalAdded = heritageVp + domVp;
-
-    state.rivalScore += totalAdded;
-    state.finalBonusAdded = true;
-
-    document.getElementById("finalBreakdown").innerText =
-        `Héritage : ${heritageVp} PV (Développements ${devSetsVp} + Bétail ${cattleVp} + Or ${goldVp} + Civilisation ${civVp}) + Domaines : ${domVp} PV = +${totalAdded} PV ajoutés !`;
-    addLog(`Décompte final Rival : +${totalAdded} PV (Héritage ${heritageVp}, Domaines ${domVp}). Score final : ${state.rivalScore} PV.`);
-    renderAll();
-}
-
-function renderAll() {
-    renderSetup();
-
-    const ageNum = state.turn > 12 ? 3 : getAge(state.turn);
-    const epochNum = state.turn > 12 ? 4 : getEpochInAge(state.turn);
-
-    document.getElementById("uiAge").innerText = `Âge ${["I","II","III"][ageNum - 1]}`;
-    document.getElementById("uiTurn").innerText = state.turn > 12 ? "Fin (12/12)" : `${state.turn} / 12`;
-    document.getElementById("uiRivalScore").innerText = state.rivalScore;
-    document.getElementById("uiRivalHist").innerText = state.rivalHistTotal;
-    document.getElementById("uiDomTitle").innerText = `Domination Âge ${["I","II","III"][ageNum - 1]} : ${state.dominations[ageNum]}`;
-
-    document.getElementById("uiBldCount").innerText = state.bldCount;
-    document.getElementById("uiGold").innerText = state.gold;
-    document.getElementById("uiCattle").innerText = state.cattle;
-    document.getElementById("uiDev").innerText = state.devTokens;
-
-    if (state.turn <= 12) {
-        const ctxEl = document.getElementById("turnContext");
-        if (ctxEl) ctxEl.innerText = `Tour ${state.turn} — Âge ${["I","II","III"][ageNum - 1]} (Époque ${epochNum})`;
-    }
-
-    const mode = document.getElementById("scoringMode").value;
-    const grid = document.getElementById("domainsGrid");
-    grid.innerHTML = "";
-
-    DOMAINS.forEach(d => {
-        const active = state.domainMarkers[d.id];
-        const goalLabel = mode === "A" ? d.domGoal : "Expert 4/9/16/25/36 PV";
-        const el = document.createElement("div");
-        el.className = `dom-card ${d.cls}`;
-        el.innerHTML = `
-            <div class="dom-name">${d.label}</div>
-            <div class="dom-stat">Cartes jouées : <strong>${state.cardsPlayed[d.id]}</strong> / 3</div>
-            <div class="dom-goal ${active ? "active" : ""}">${active ? "✓ Objectif actif" : "Objectif inactif"}</div>
-            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">${goalLabel}</div>
-        `;
-        grid.appendChild(el);
-    });
-}
-
-function renderLog() {
-    const ul = document.getElementById("logList");
-    ul.innerHTML = state.logs.map(item => `<li>${item}</li>`).join("");
-}
-
-resetGame();
-</script>
-</body>
-</html>
+const T=['Exploitation','Négoce','Route','Armée','Temple'],R=['Pierre','Argile','Bois','Bétail','Blé'],RM=[5,8,8,8,7],
+D=['Production','Commerce','Transport','Militaire','Religion'],DC=['#5a8a2f','#c99a1a','#3b7cc4','#c0392b','#7e57c2'],
+DV=['Santé','Nourriture','Pouvoir','Culture','Artisanat'],EV=['Guerre civile','Grand froid','Inondation','Crise','Séisme','Invasion','Épidémie','Rébellion'],
+EX=[1,2,2,3,4],NG=[3,4,5,6,7],AGE=['I','II','III'];
+let S,ui={ev:0,mine:0,dom:'',tr:0,fin:0};
+const rnd=n=>Math.floor(Math.random()*n),sh=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function fresh(){return{age:0,tour:1,pv:0,gold:5,res:[0,0,0,0,0],b:[0,0,0,0,0],al:[0,0,0,0,0],cards:[0,0,0,0,0],mk:[0,0,0],dm:[0,0,0,0,0],dev:[0,0,0,0,0],vic:0,deck:[],steps:[],log:[],me:0,phase:'setup',done:0,hand:[0,0,0,0,0],civ:'',mi:0,cv:[0,0],mv:[0,0]}}
+function save(){try{localStorage.setItem('near-solo',JSON.stringify(S))}catch(e){}}
+function load(){try{let s=localStorage.getItem('near-solo');S=s?JSON.parse(s):fresh()}catch(e){S=fresh()}}
+function low(a,mx){let m=Math.min(...a.map((v,i)=>v>=mx[i]?99:v/mx[i]*8));let c=a.map((v,i)=>i).filter(i=>(a[i]>=mx[i]?99:a[i]/mx[i]*8)==m);return c[rnd(c.length)]}
+function gain(r,n){for(let k=0;k<n;k++){if(S.res[r]<RM[r])S.res[r]++;else if(r==0)S.pv+=2;else if(r==3)S.mk[S.age]++}}
+function act(c){
+ if(c[0]=='B'){let i=+c[1],t=0;while(S.b[i]>=5&&t<5){i=(i+1)%5;t++}
+  if(S.b[i]>=5)return act('V');
+  let r=low(S.res,RM),n=S.b[i],txt=`<b>Construit ${T[i]}</b> sur un territoire adjacent à ses bâtiments donnant <b>${R[r]}</b> (jamais en mer).`;
+  gain(r,1);
+  if(i==0){gain(r,EX[n]);txt+=` Exploitation : +${EX[n]} ${R[r]} en plus.`}
+  if(i==1){S.gold+=NG[n];txt+=` Négoce : +${NG[n]} ors.`}
+  if(i==2)txt+=` Route : déplace-la (ou son bâtiment le plus éloigné) de ${3+n} cases vers la ressource ou l’adversaire le plus proche, sans gain.`;
+  if(i==4)txt+=` Temple : reconstruit un bâtiment du cimetière s’il y en a, sinon rien.`;
+  S.b[i]++;S.al[i]++;
+  if(i==3){S.steps.push({t:txt+` Attaque le bâtiment adverse le plus proche (portée ${n+1}, par les terres).`,ask:1});return}
+  S.steps.push({t:txt});return}
+ if(c=='V'){let m=Math.min(...S.dev),c2=S.dev.map((v,i)=>i).filter(i=>S.dev[i]==m),i=c2[rnd(c2.length)];S.dev[i]++;
+  S.steps.push({t:`<b>Prend un jeton Développement</b> : ${DV[i]} (carte défaussée face cachée).`});return}
+ let k=+c[1];S.hand=S.hand||[0,0,0,0,0];let fh=S.hand[k]>0;if(fh)S.hand[k]--;S.cards[k]++;S.mk[S.age]++;S.pv+=2;
+ let t=`<b>Joue une carte ${D[k]}</b> : ${fh?'prends une carte de sa main de départ de ce domaine et pose-la face visible chez le bot.':'prends la 1re carte de la zone révélation de ce domaine (sinon dessus du paquet) et pose-la face visible chez le bot.'} Place son marqueur Histoire sur l’époque en cours (+ bonus d’époque ; pour 2 PV forfaitaires déjà comptés). Coût, effet de la carte : ignorés.`;
+ if(S.cards[k]==3){S.dm[k]=1;t+=` <b>3 cartes ${D[k]} : marqueur de domaine posé</b> (jeton Développement si tu n’as pas déjà fait ce domaine).`}
+ S.steps.push({t})}
+const CIV=['Assyriens','Celtes','Chinois','Égyptiens','Grecs','Huns','Indiens','Mayas','Romains','Perses'],MER=[['Grand phare',1],['Grand marché',1],['Puits à degrés',0],['Jardins suspendus',0],['Ziggurat',4],['Mégalithes',4],['Colosse',2],['Grand troupeau',2],['Amphithéâtre',3],['Grande muraille',3]];
+function drawSetup(){S.civ=CIV[rnd(10)];S.mi=rnd(10);save();draw()}
+function cs(w,j){return `<select onchange="S.${w}[${j}]=+this.value;save()">${D.map((d,i)=>`<option value="${i}"${S[w][j]==i?' selected':''}>${d}</option>`).join('')}</select>`}
+function valid(){S.hand=[0,0,0,0,0];[...S.cv,...S.mv].forEach(k=>S.hand[k]++);S.cards[MER[S.mi][1]]++;S.log.unshift(`Départ : ${S.civ} + ${MER[S.mi][0]}.`);S.phase='play';save();draw()}
+function turn(){S.steps=[];for(let i=0;i<2;i++){if(!S.deck.length)S.deck=sh(['B0','B1','B2','B3','B4','V','V','C0','C1','C2','C3','C4']);act(S.deck.pop())}
+ S.phase='done';S.done=1;S.log.unshift(`Âge ${AGE[S.age]} · tour ${S.tour} : bot a joué.`);save();draw()}
+function army(i,ok){let s=S.steps[i];s.ask=0;if(ok){S.vic++;s.t+=` <span class="ok">Réussi : tu retires ton bâtiment (cimetière) ; le bot gagne 1 jeton Victoire.</span>`}else s.t+=` <span class="mut">Aucune cible à portée.</span>`;save();draw()}
+function next(){if(S.tour==4){S.phase='age';S.tour=4}else{S.tour++;S.phase='play'}S.steps=[];S.done=0;save();draw()}
+function event(){let n=[1,2,3][S.age],e=ui.ev,t=EV[e]+' : ';
+ let rmB=n=>{let l=0;for(let k=0;k<n;k++){let i=S.al.indexOf(Math.max(...S.al));if(S.al[i]>0){S.al[i]--;l++}}return l};
+ if(e==0){for(let k=0;k<n;k++){let i=S.cards.indexOf(Math.max(...S.cards));if(S.cards[i]>0){S.cards[i]--;if(S.cards[i]<3)S.dm[i]=0}}t+=`le bot perd ${n} carte(s) réalisée(s) (retire-les).`}
+ if(e==1){for(let k=0;k<n;k++){let i=S.res.indexOf(Math.max(...S.res));if(S.res[i]>0)S.res[i]--}t+=`le bot perd ${n} niveau(x) de ressource (les plus hauts).`}
+ if(e==3){let l=[3,5,7][S.age];S.gold=Math.max(0,S.gold-l);t+=`le bot perd ${l} ors.`}
+ if(e==5){S.mk[S.age]=Math.max(0,S.mk[S.age]-n);t+=`le bot perd ${n} marqueur(s) Histoire.`}
+ if([2,4,6,7].includes(e)){let l=rmB(n);t+=`retire ${l} bâtiment(s) du bot parmi ceux touchés (en priorité le type le plus nombreux).`+(e==7?' Puis pose 1 jeton Ennemi sur chaque cité-État libre.':'')}
+ S.log.unshift(t);save();draw()}
+function ageEnd(){let a=S.age,me=+ui.mine||0,bo=S.mk[a],sc=(x,y)=>x==y?(x?Math.floor(10/2):0):(x>y?[7,y>0?3:0]:[0,7]);
+ let r=me==bo?(me?[5,5]:[0,0]):me>bo?[7,bo>0?3:0]:[bo>0?3:0,7];S.me+=r[0];S.pv+=r[1];let m=`Âge d’or : toi +${r[0]} · bot +${r[1]}.`;
+ let d=ui.dom,q=d=='me'?[15,9]:d=='bot'?[9,15]:d=='tie'?[12,12]:[0,0];S.me+=q[0];S.pv+=q[1];m+=` Domination : toi +${q[0]} · bot +${q[1]}.`;
+ S.log.unshift(m);ui.mine=0;ui.dom='';if(a==2){S.phase='final'}else{S.age++;S.tour=1;S.phase='play';S.log.unshift(`— Âge ${AGE[S.age]} : retire les cartes de la zone révélation, révèle 1 carte par domaine, avance le pion Époque.`)}save();draw()}
+function fscore(){let t=+ui.tr||0,out=[],tot=S.pv,sets=Math.min(...S.dev);
+ let l=[['Points en jeu (cartes, âges d’or, domination)',S.pv],['Séries de 5 développements ×15',15*sets],['Bétail ×2',2*S.res[3]],['Ors par 5 ×2',2*Math.floor(S.gold/5)],['Carte Civilisation du bot (saisie)',+ui.cpv||0]];
+ if(S.dm[0])l.push(['Production (1/niveau)',S.res.reduce((a,b)=>a+b,0)]);
+ if(S.dm[1])l.push(['Commerce (2/carte réalisée)',2*S.cards[1]]);
+ if(S.dm[2])l.push(['Transport (4/groupe côtier saisi)',4*t]);
+ if(S.dm[3])l.push(['Militaire (3/jeton Victoire)',3*S.vic]);
+ if(S.dm[4])l.push(['Religion (2/bâtiment)',2*S.al.reduce((a,b)=>a+b,0)]);
+ return l}
+function setv(path,d){S[path]=Math.max(0,S[path]+d);save();draw()}
+function reset(){S=fresh();save();draw()}
+const $=h=>h;
+function draw(){
+ let A=document.getElementById('app');
+ let h=`<header class="hero"><h1>NEAR</h1><div class="tag">L’Écho des Civilisations · mode solo</div></header><p class="sub">Tu joues, le bot joue en face. L’appli décide de ses actions : toi, tu les exécutes sur le plateau.</p>`;
+ h+=`<div class="card row score"><div class="sc">Toi<b>${S.me+(+ui.me||0)}</b><span class="row" style="justify-content:center"><button class="s" onclick="S.me=Math.max(0,S.me-1);save();draw()">−1</button><button class="s" onclick="S.me++;save();draw()">+1</button><button class="s" onclick="S.me+=5;save();draw()">+5</button></span><small class="mut">PV (à reporter depuis ta piste)</small></div><div class="sc">Bot<b>${S.pv}</b><small class="mut">PV en jeu</small></div><div class="sc">Âge ${AGE[S.age]}<b>${S.tour}/4</b><small class="mut">tour</small></div></div>`;
+ if(S.phase=='setup'){h+=`<div class="card"><h2>Mise en place du bot</h2><p class="mut">Tire sa Civilisation et sa Merveille, puis indique les couleurs de ses cartes de départ lues sur chaque carte. Prends ces 4 cartes dans les paquets (hors zone révélation) : elles forment sa main de départ.</p><button class="p" onclick="drawSetup()">Tirer au hasard</button>`;if(S.civ)h+=`<p><b>Civilisation : ${S.civ}</b><br>2 cartes de départ :</p><div class="row">${cs('cv',0)}${cs('cv',1)}</div><p><b>Merveille : ${MER[S.mi][0]}</b> (1re carte ${D[MER[S.mi][1]]} du bot)<br>2 cartes de départ :</p><div class="row">${cs('mv',0)}${cs('mv',1)}</div><p><button class="p" onclick="valid()">Valider</button></p>`;h+='</div>'}
+ if(S.phase=='play')h+=`<div class="card"><h2>Tour du bot</h2><p class="mut">Joue d’abord tes 2 cartes et pioche. Puis lance le bot.</p><button class="p" onclick="turn()">Jouer le tour du bot</button></div>`;
+ if(S.phase=='done'){h+=`<div class="card"><h2>Actions du bot</h2>`;S.steps.forEach((s,i)=>{h+=`<div class="step">${s.t}${s.ask?`<div class="row" style="margin-top:6px"><button class="s" onclick="army(${i},1)">Cible touchée</button><button class="s" onclick="army(${i},0)">Pas de cible</button></div>`:''}</div>`});
+  h+=`<p class="mut">Ensuite le bot pioche 2 cartes : 1re carte de la révélation du domaine où il en a le moins, puis dessus du paquet (il n’a pas de main : ces cartes sont écartées).</p><button class="p" onclick="next()">${S.tour==4?'Fin de l’âge':'Tour suivant'}</button></div>`}
+ if(S.phase=='age'){h+=`<div class="card"><h2>Fin de l’âge ${AGE[S.age]}</h2><p>Âge d’or : combien de marqueurs Histoire as-tu sur cet âge ? (bot : <b>${S.mk[S.age]}</b>)</p><input type="number" min="0" value="${ui.mine||0}" onchange="ui.mine=this.value" aria-label="Tes marqueurs">
+  <p>Tuile Domination : qui est devant ?</p><div class="row">${[['me','Toi'],['bot','Bot'],['tie','Égalité'],['none','Personne']].map(x=>`<button class="${ui.dom==x[0]?'p':''}" onclick="ui.dom='${x[0]}';draw()">${x[1]}</button>`).join('')}</div>
+  <p style="margin-top:12px"><button class="p" onclick="ageEnd()">Valider (+7/+3 âge d’or, +15/+9 domination)</button></p></div>`}
+ if(S.phase=='final'){let l=fscore(),t=l.reduce((a,x)=>a+x[1],0);h+=`<div class="card"><h2>Fin de partie</h2><p>PV de sa carte Civilisation : <input type="number" min="0" value="${ui.cpv||0}" onchange="ui.cpv=this.value;draw()"></p><p>Groupes de bâtiments côtiers du bot (Transport) : <input type="number" min="0" value="${ui.tr||0}" onchange="ui.tr=this.value;draw()"></p>`;
+  l.forEach(x=>h+=`<div class="row"><span style="flex:1">${x[0]}</span><b>${x[1]}</b></div>`);
+  h+=`<p><b>Total bot : ${t}</b></p><p>Ton score final (carte Civilisation et domaines compris) : <input type="number" min="0" value="${ui.fin||0}" onchange="ui.fin=this.value;draw()"></p>`;
+  let m=+ui.fin||0;h+=`<p class="${m>t?'ok':'bad'}"><b>${m>t?'Victoire !':m==t?'Égalité (aux marqueurs Histoire)':'Défaite'}</b> ${m} contre ${t}</p></div>`}
+ h+=`<div class="card"><h2>État du bot</h2><div class="grid">`;
+ R.forEach((r,i)=>h+=`<div class="cell"><small>${['🪨','🧱','🌲','🐄','🌾'][i]} ${r}</small><b>${S.res[i]}</b> / ${RM[i]}<i class="bar"><u style="width:${S.res[i]/RM[i]*100}%"></u></i></div>`);
+ h+=`<div class="cell"><small>Ors</small><b>${S.gold}</b></div><div class="cell"><small>Jetons Victoire</small><b>${S.vic}</b></div></div><h2 style="margin-top:12px">Bâtiments posés</h2><div class="grid">`;
+ T.forEach((t,i)=>h+=`<div class="cell"><small>${t}</small><b>${S.al[i]}</b> (${S.b[i]}/5 construits)</div>`);
+ h+=`</div><h2 style="margin-top:12px">Domaines</h2><div class="grid">`;
+ D.forEach((d,i)=>h+=`<div class="cell"><small><span class="dot" style="background:${DC[i]}"></span>${d}</small><b>${S.cards[i]}</b> carte(s)${S.dm[i]?' · ✔ marqueur':''}</div>`);
+ h+=`</div><h2 style="margin-top:12px">Développements</h2><div class="grid">`;
+ DV.forEach((d,i)=>h+=`<div class="cell"><small>${d}</small><b>${S.dev[i]}</b></div>`);
+ h+=`</div><p class="mut">Marqueurs Histoire : ${S.mk.map((m,i)=>'âge '+AGE[i]+' = '+m).join(' · ')}</p></div>`;
+ h+=`<div class="card"><h2>Évènement</h2><p class="mut">Quand le pion Époque croise le symbole évènement, retourne la tuile puis applique-la au bot.</p><div class="row"><select onchange="ui.ev=+this.value">${EV.map((e,i)=>`<option value="${i}"${ui.ev==i?' selected':''}>${e}</option>`).join('')}</select><button onclick="event()">Appliquer au bot</button></div></div>`;
+ h+=`<div class="card"><h2>Journal</h2><div class="log">${S.log.map(x=>`<div>${x}</div>`).join('')||'Rien pour l’instant.'}</div><p class="mut" style="margin:10px 0 6px">Mise en place : ajoute au bot sa Capitale, un bâtiment de départ et 5 ors à la main si besoin.</p><button onclick="reset()">Nouvelle partie</button></div>`;
+ A.innerHTML=h}
+load();draw();
+</script></body></html>
